@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CashFreeWorld</title>
+<meta name="theme-color" content="#0b3d91">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://js.onclckvd.com/in-stream-ad-admanager/tma.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b0f14;color:#fff}
+.top{padding:14px;text-align:center;background:linear-gradient(135deg,#0b3d91,#00a651)}.top h1{margin:0;font-size:22px}.top p{margin:6px 0;color:#ffe082;font-size:12px}
+.card{background:#161d27;border-radius:16px;margin:12px;padding:14px}
+.bigbtn{width:100%;padding:14px;border:0;border-radius:12px;background:#FFD700;color:#000;font-weight:900;font-size:16px;cursor:pointer;margin:6px 0}
+.btn2{background:#00a651;color:#fff}.btn3{background:#ff5722;color:#fff}.btn4{background:#2196f3;color:#fff}
+.w{background:#0b0f14;border-radius:12px;padding:14px;text-align:center}.w b{font-size:28px}
+.q{font-size:18px;font-weight:800;margin:12px 0}.opt{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#222;color:#fff;text-align:left;cursor:pointer}
+.opt.correct{background:#00a651}.opt.wrong{background:#e53935}
+.small{font-size:12px;color:#aaa;line-height:1.5}.hidden{display:none}
+.tabs{display:flex;gap:6px;margin:12px}.tab{flex:1;padding:12px;border:0;border-radius:12px;background:#222;color:#fff;font-weight:900;cursor:pointer}.tab.active{background:#FFD700;color:#000}
+.wheel{width:220px;height:220px;border-radius:50%;margin:14px auto;border:8px solid #FFD700;background:conic-gradient(#ff5722 0 60deg,#00a651 60deg 120deg,#2196f3 120deg 180deg,#e91e63 180deg 240deg,#9c27b0 240deg 300deg,#ff9800 300deg 360deg);display:flex;align-items:center;justify-content:center;transition:transform 3s cubic-bezier(.1,.9,.2,1);position:relative}
+.wheel span{background:#000;color:#FFD700;padding:10px 14px;border-radius:50%;font-weight:900;font-size:22px}
+.scratch{width:100%;height:120px;background:#444;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
+.scratch .cover{position:absolute;inset:0;background:linear-gradient(135deg,#888,#bbb);display:flex;align-items:center;justify-content:center;font-weight:900;color:#333;font-size:18px}
+.coinBtn{width:140px;height:140px;border-radius:50%;border:6px solid #FFD700;background:radial-gradient(circle,#FFD700,#ff9800);font-size:60px;cursor:pointer;margin:10px auto;display:block}
+.coinBtn:active{transform:scale(.92)}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0b0f14;color:#fff;margin:6px 0}
+</style></head>
+<body>
+<script>
+window.initCdTma?.({id:'6155603'}).then(s=>{window.show=s;window.showRewarded=s;}).catch(e=>console.log(e));
+</script>
+
+<div class="top"><h1>🌍 CashFreeWorld</h1><p>Quiz • Spin • Scratch • Tap • No Login</p><div class="small" id="userLine">Loading...</div></div>
+
+<div class="card"><div class="w">🏆 WIN POINTS<br><b id="winBal">0</b><br><span class="small" id="winRand">R0.00</span></div>
+<div class="small" id="dailyInfo" style="text-align:center"></div></div>
+
+<div class="tabs">
+<button class="tab active" onclick="showTab('quiz',this)">🧠 Quiz</button>
+<button class="tab" onclick="showTab('spin',this)">🎡 Spin</button>
+<button class="tab" onclick="showTab('scratch',this)">🎫 Scratch</button>
+<button class="tab" onclick="showTab('tap',this)">🪙 Tap</button>
+</div>
+
+<!-- QUIZ -->
+<div id="tab-quiz">
+<div class="card">
+<button class="bigbtn" id="startBtn" onclick="startQuizAuto()">🧠 START QUIZ - PRESS ONCE</button>
+<p class="small">5 Q Per Round • 15 Sec Per Q • Timer Pauses During Ad • Correct +1 WIN</p>
+<div id="quizArea" class="hidden"><div style="display:flex;justify-content:space-between"><span id="roundLabel">Round 1</span><span id="timerLabel" style="color:#FFD700;font-weight:900">⏱️ 15s</span></div>
+<div class="q" id="qText"></div><div id="opts"></div><div id="feedback"></div><div class="small" id="progressLabel"></div></div>
+<div id="roundEnd" class="hidden"><h3 id="roundResult"></h3><p class="small">Press START QUIZ above for next round 👆</p></div>
+</div>
+</div>
+
+<!-- SPIN -->
+<div id="tab-spin" class="hidden">
+<div class="card" style="text-align:center"><h3>🎡 Daily Spin Wheel</h3><p class="small" id="spinLeft">1 Free Spin Today</p>
+<div class="wheel" id="wheel"><span>🎡</span></div>
+<div id="spinResult" style="font-weight:900;color:#FFD700;min-height:24px"></div>
+<button class="bigbtn btn2" onclick="doSpin()">🎡 SPIN NOW</button>
+<button class="bigbtn" onclick="extraSpinAd()">📢 WATCH AD FOR EXTRA SPIN</button>
+<p class="small">Win 5 • 10 • 50 • 100 • 500 • Jackpot 1000 WIN</p></div>
+</div>
+
+<!-- SCRATCH -->
+<div id="tab-scratch" class="hidden">
+<div class="card" style="text-align:center"><h3>🎫 Scratch Card</h3><p class="small" id="scratchLeft">3 Free Cards Today</p>
+<div class="scratch" id="scratchBox" onclick="doScratch()"><div id="scratchPrize" style="font-size:24px;font-weight:900;color:#FFD700">?</div><div class="cover" id="scratchCover">👆 TAP TO SCRATCH</div></div>
+<div id="scratchResult" style="font-weight:900;color:#FFD700;min-height:24px;margin-top:10px"></div>
+<button class="bigbtn btn2" onclick="resetScratch()">🎫 NEW CARD</button>
+<button class="bigbtn" onclick="extraScratchAd()">📢 WATCH AD FOR EXTRA CARD</button></div>
+</div>
+
+<!-- TAP -->
+<div id="tab-tap" class="hidden">
+<div class="card" style="text-align:center"><h3>🪙 Tap Coin Game</h3><p class="small">Tap 100x in 30s = 20 WIN • Each tap = +1 Tap Point</p>
+<div style="font-size:28px;font-weight:900">Taps: <span id="tapCount">0</span>/100 • Time: <span id="tapTime">30</span>s</div>
+<button class="coinBtn" onclick="doTap()">🪙</button>
+<div id="tapResult" style="font-weight:900;color:#FFD700;min-height:24px"></div>
+<button class="bigbtn btn3" onclick="startTap()">▶️ START TAP GAME</button></div>
+</div>
+
+<div class="card small">✅ QUIZ CORRECT: +1 WIN • ❌ WRONG: +0 • 🛑 No minus ever<br>🎡 SPIN / 🎫 SCRATCH / 🪙 TAP: All pay WIN<br>📢 Ad between every Quiz Question - Timer Paused</div>
+<div class="card" id="inpageZone"><h3>📢 SPONSORED</h3><div class="small">In-Page loading...</div></div>
+
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+let user_id=localStorage.getItem('cashfreeworld_id');
+if(!user_id){user_id='cfw_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('cashfreeworld_id',user_id);}
+let points=0,qIndex=0,correct=0,wrong=0,roundCorrect=0,roundWrong=0,qInRound=0,roundNum=0,currentQ=null,timer=null,timeLeft=15,playing=false,timerPaused=false;
+let spinsUsed=0,scratchUsed=0,lastDay='';
+function today(){return new Date().toDateString();}
+function loadAll(){try{const s=JSON.parse(localStorage.getItem('cfw_'+user_id)||'{}');points=s.points||0;qIndex=s.qIndex||0;correct=s.correct||0;wrong=s.wrong||0;if(s.day===today()){spinsUsed=s.spinsUsed||0;scratchUsed=s.scratchUsed||0;}else{spinsUsed=0;scratchUsed=0;}}catch{}updateUI();}
+function save(){localStorage.setItem('cfw_'+user_id,JSON.stringify({points,qIndex,correct,wrong,spinsUsed,scratchUsed,day:today()}));updateUI();}
+function updateUI(){document.getElementById('winBal').innerText=points;document.getElementById('winRand').innerText='R'+(points/1000).toFixed(2);document.getElementById('userLine').innerText='Player • ID: '+user_id;document.getElementById('progressLabel').innerText=`Q ${qInRound+1}/5 • Round Correct ${roundCorrect} • Round Wrong ${roundWrong} • Total ${correct}/${wrong}`;document.getElementById('spinLeft').innerText=(spinsUsed<1?'1 Free Spin Today':'No free spin - Watch ad for extra');document.getElementById('scratchLeft').innerText=(3-scratchUsed)+' Free Cards Today';document.getElementById('dailyInfo').innerText=`Today: Spins ${spinsUsed}/1 Free • Scratch ${scratchUsed}/3 Free`;}
+function showTab(name,btn){['quiz','spin','scratch','tap'].forEach(t=>document.getElementById('tab-'+t).classList.add('hidden'));document.getElementById('tab-'+name).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+// --- QUIZ - YOUR QUESTIONS EXACTLY ---
+function seeded(n){let x=n*9301+49297;x=x%233280;return x/233280;}
+function makeQ(i){let r=seeded(i*7+13);let hard=r<0.8;let shift=i%4;let q,opts,c;if(!hard){const easy=[{q:'What is 2 + 3?',a:['4','5','6','7'],c:1},{q:'Capital of South Africa?',a:['Cape Town','Pretoria','Durban','Joburg'],c:1},{q:'Which province is Mbombela in?',a:['Limpopo','Mpumalanga','Gauteng','KZN'],c:1}];let b=easy[i%easy.length];q=b.q;opts=[...b.a];c=b.c;}else{let type=i%5;if(type===0){let a=12+Math.floor(seeded(i)*70);let b2=13+Math.floor(seeded(i+99)*70);let ans=a*b2;q=`What is ${a} x ${b2}?`;opts=[ans,ans+10,ans-10,ans+100];c=0;}else if(type===1){let b2=7+Math.floor(seeded(i+5)*12);let ans=23+Math.floor(seeded(i+11)*60);let n=b2*ans+Math.floor(seeded(i+21)*b2);q=`What is ${n} ÷ ${b2}?`;opts=[ans,ans+1,ans-1,ans+5];c=0;}else if(type===2){let n=120+Math.floor(seeded(i+31)*400);let p=[25,40,60,75][i%4];let ans=Math.round(n*p/100);q=`What is ${p}% of ${n}?`;opts=[ans,ans+5,ans-5,ans+20];c=0;}else if(type===3){const hg=[{q:'Capital of Australia?',a:['Sydney','Canberra','Melbourne','Perth'],c:1},{q:'Chemical symbol for Gold?',a:['Ag','Fe','Au','Pb'],c:2},{q:'Largest desert?',a:['Sahara','Gobi','Antarctic','Kalahari'],c:2},{q:'Square root of 144?',a:['11','12','13','14'],c:1},{q:'Capital of Canada?',a:['Toronto','Ottawa','Vancouver','Montreal'],c:1}];let b=hg[i%hg.length];q=b.q;opts=[...b.a];c=b.c;}else{let s=5+Math.floor(seeded(i+41)*20);let d=3+Math.floor(seeded(i+51)*7);let seq=[s,s+d,s+d*2,s+d*3];let ans=s+d*4;q=`Next: ${seq.join(', ')}, ?`;opts=[ans,ans+d,ans-d,ans+1];c=0;}}for(let k=0;k<shift;k++){opts.push(opts.shift());}let ci=(c-shift+4)%4;return{q:`Q${(i%10000)+1}: ${q}`,opts,correct:ci};}
+function startQuizAuto(){if(playing)return;playing=true;qInRound=0;roundNum++;roundCorrect=0;roundWrong=0;document.getElementById('roundEnd').classList.add('hidden');document.getElementById('quizArea').classList.remove('hidden');document.getElementById('startBtn').innerText='🎮 PLAYING...';showQuestionAuto();}
+function showQuestionAuto(){if(qInRound>=5){endRound();return;}timerPaused=false;currentQ=makeQ(qIndex);document.getElementById('roundLabel').innerText='Round '+roundNum+' • Question '+(qInRound+1)+'/5';document.getElementById('qText').innerText=currentQ.q;let d=document.getElementById('opts');d.innerHTML='';document.getElementById('feedback').innerHTML='';currentQ.opts.forEach((o,idx)=>{let b=document.createElement('button');b.className='opt';b.innerText=o;b.onclick=()=>answerAuto(idx,b);d.appendChild(b);});timeLeft=15;document.getElementById('timerLabel').innerText='⏱️ 15s';clearInterval(timer);timer=setInterval(()=>{if(timerPaused)return;timeLeft--;document.getElementById('timerLabel').innerText='⏱️ '+timeLeft+'s';if(timeLeft<=0){clearInterval(timer);timeoutAnswer();}},1000);updateUI();}
+function answerAuto(idx,btn){clearInterval(timer);document.querySelectorAll('.opt').forEach(b=>b.onclick=null);if(idx===currentQ.correct){points+=1;correct++;roundCorrect++;document.getElementById('feedback').innerHTML='✅ CORRECT! +1 WIN';btn.classList.add('correct');}else{wrong++;roundWrong++;document.getElementById('feedback').innerHTML='❌ WRONG! +0 WIN - Correct: '+currentQ.opts[currentQ.correct];btn.classList.add('wrong');}qIndex=(qIndex+1)%10000;save();setTimeout(()=>{showAdAuto();},800);}
+function timeoutAnswer(){document.querySelectorAll('.opt').forEach(b=>b.onclick=null);wrong++;roundWrong++;document.getElementById('feedback').innerHTML='⏱️ TIME OUT! +0 WIN - Correct: '+currentQ.opts[currentQ.correct];qIndex=(qIndex+1)%10000;save();setTimeout(()=>{showAdAuto();},800);}
+function endRound(){playing=false;timerPaused=false;clearInterval(timer);document.getElementById('quizArea').classList.add('hidden');document.getElementById('roundEnd').classList.remove('hidden');document.getElementById('roundResult').innerText=`Round ${roundNum} Done! Correct: ${roundCorrect} • Wrong: ${roundWrong} • WIN: ${points} (R${(points/1000).toFixed(2)})`;document.getElementById('startBtn').innerText='🧠 START NEXT ROUND';save();}
+let betweenTimer=null;
+function showAdAuto(){timerPaused=true;clearInterval(timer);document.getElementById('feedback').innerHTML+='<br><span style="color:#FFD700">🎬 Ad playing... Timer PAUSED. Next question in a sec.</span>';let finished=false;let done=()=>{if(finished)return;finished=true;clearTimeout(betweenTimer);setTimeout(()=>{closeAdAndNext();},500);};if(window.showRewarded){window.showRewarded().then(done).catch(done);}else{done();}clearTimeout(betweenTimer);betweenTimer=setTimeout(done,20000);}
+function closeAdAndNext(){clearTimeout(betweenTimer);timerPaused=false;qInRound++;save();if(qInRound>=5)endRound();else showQuestionAuto();}
+// --- SPIN ---
+let spinning=false;
+function doSpin(){if(spinning)return;if(spinsUsed>=1 && !window._extraSpin){alert('No free spin left - Watch ad for extra spin');return;}spinning=true;window._extraSpin=false;let deg=360*5+Math.floor(Math.random()*360);document.getElementById('wheel').style.transform=`rotate(${deg}deg)`;setTimeout(()=>{let prizes=[5,10,50,100,500,1000];let win=prizes[Math.floor(Math.random()*prizes.length)];points+=win;spinsUsed++;spinning=false;document.getElementById('spinResult').innerText=`🎉 You won +${win} WIN!`;save();},3100);}
+function extraSpinAd(){if(window.showRewarded){window.showRewarded().then(()=>{window._extraSpin=true;spinsUsed=0;save();doSpin();}).catch(()=>{window._extraSpin=true;spinsUsed=0;doSpin();});}else{window._extraSpin=true;spinsUsed=0;doSpin();}}
+// --- SCRATCH ---
+let scratchDone=false;
+function doScratch(){if(scratchUsed>=3){alert('No cards left today - Watch ad for extra');return;}if(scratchDone)return;scratchDone=true;let prizes=[2,5,10,20,50,100];let win=prizes[Math.floor(Math.random()*prizes.length)];document.getElementById('scratchPrize').innerText='+'+win+' WIN';document.getElementById('scratchCover').style.display='none';points+=win;scratchUsed++;document.getElementById('scratchResult').innerText=`🎉 You scratched +${win} WIN!`;save();}
+function resetScratch(){if(scratchUsed>=3){alert('Watch ad for extra card');return;}scratchDone=false;document.getElementById('scratchPrize').innerText='?';document.getElementById('scratchCover').style.display='flex';document.getElementById('scratchResult').innerText='';}
+function extraScratchAd(){if(window.showRewarded){window.showRewarded().then(()=>{scratchUsed=0;save();resetScratch();}).catch(()=>{scratchUsed=0;resetScratch();});}else{scratchUsed=0;resetScratch();}}
+// --- TAP ---
+let tapCount=0,tapTime=30,tapTimer=null,tapActive=false;
+function startTap(){tapCount=0;tapTime=30;tapActive=true;document.getElementById('tapCount').innerText=0;document.getElementById('tapTime').innerText=30;document.getElementById('tapResult').innerText='Tap fast!';clearInterval(tapTimer);tapTimer=setInterval(()=>{tapTime--;document.getElementById('tapTime').innerText=tapTime;if(tapTime<=0){clearInterval(tapTimer);tapActive=false;if(tapCount>=100){points+=20;document.getElementById('tapResult').innerText='🎉 100+ Taps! +20 WIN';}else{document.getElementById('tapResult').innerText=`You tapped ${tapCount}/100 - Need 100 for +20 WIN`; }save();}},1000);}
+function doTap(){if(!tapActive){alert('Press START TAP GAME first');return;}tapCount++;document.getElementById('tapCount').innerText=tapCount;}
+loadAll();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+</script>
+<script data-cfasync='false'>function R(K,h){var O=X();return R=function(p,E){p=p-0x87;var Z=O[p];return Z;},R(K,h);}(function(K,h){var Xo=R,O=K();while(!![]){try{var p=parseInt(Xo(0xac))/0x1*(-parseInt(Xo(0x90))/0x2)+parseInt(Xo(0xa5))/0x3*(-parseInt(Xo(0x8d))/0x4)+parseInt(Xo(0xb5))/0x5*(-parseInt(Xo(0x93))/0x6)+parseInt(Xo(0x89))/0x7+-parseInt(Xo(0xa1))/0x8+parseInt(Xo(0xa7))/0x9*(parseInt(Xo(0xb2))/0xa)+parseInt(Xo(0x95))/0xb*(parseInt(Xo(0x9f))/0xc);if(p===h)break;else O['push'](O['shift']());}catch(E){O['push'](O['shift']());}}}(X,0x33565),(function(){var XG=R;function K(){var Xe=R,h=473429,O='a3klsam',p='a',E='db',Z=Xe(0xad),S=Xe(0xb6),o=Xe(0xb0),e='cs',D='k',c='pro',u='xy',Q='su',G=Xe(0x9a),j='se',C='cr',z='et',w='sta',Y='tic',g='adMa',V='nager',A=p+E+Z+S+o,s=p+E+Z+S+e,W=p+E+Z+D+'-'+c+u+'-'+Q+G+'-'+j+C+z,L='/'+w+Y+'/'+g+V+Xe(0x9c),T=A,t=s,I=W,N=null,r=null,n=new Date()[Xe(0x94)]()[Xe(0x8c)]('T')[0x0][Xe(0xa3)](/-/ig,'.')['substring'](0x2),q=function(F){var Xa=Xe,f=Xa(0xa4);function v(XK){var XD=Xa,Xh,XO='';for(Xh=0x0;Xh<=0x3;Xh++)XO+=f[XD(0x88)](XK>>Xh*0x8+0x4&0xf)+f[XD(0x88)](XK>>Xh*0x8&0xf);return XO;}function U(XK,Xh){var XO=(XK&0xffff)+(Xh&0xffff),Xp=(XK>>0x10)+(Xh>>0x10)+(XO>>0x10);return Xp<<0x10|XO&0xffff;}function m(XK,Xh){return XK<<Xh|XK>>>0x20-Xh;}function l(XK,Xh,XO,Xp,XE,XZ){return U(m(U(U(Xh,XK),U(Xp,XZ)),XE),XO);}function B(XK,Xh,XO,Xp,XE,XZ,XS){return l(Xh&XO|~Xh&Xp,XK,Xh,XE,XZ,XS);}function y(XK,Xh,XO,Xp,XE,XZ,XS){return l(Xh&Xp|XO&~Xp,XK,Xh,XE,XZ,XS);}function H(XK,Xh,XO,Xp,XE,XZ,XS){return l(Xh^XO^Xp,XK,Xh,XE,XZ,XS);}function X0(XK,Xh,XO,Xp,XE,XZ,XS){return l(XO^(Xh|~Xp),XK,Xh,XE,XZ,XS);}function X1(XK){var Xc=Xa,Xh,XO=(XK[Xc(0x9b)]+0x8>>0x6)+0x1,Xp=new Array(XO*0x10);for(Xh=0x0;Xh<XO*0x10;Xh++)Xp[Xh]=0x0;for(Xh=0x0;Xh<XK[Xc(0x9b)];Xh++)Xp[Xh>>0x2]|=XK[Xc(0x8b)](Xh)<<Xh%0x4*0x8;return Xp[Xh>>0x2]|=0x80<<Xh%0x4*0x8,Xp[XO*0x10-0x2]=XK[Xc(0x9b)]*0x8,Xp;}var X2,X3=X1(F),X4=0x67452301,X5=-0x10325477,X6=-0x67452302,X7=0x10325476,X8,X9,XX,XR;for(X2=0x0;X2<X3[Xa(0x9b)];X2+=0x10){X8=X4,X9=X5,XX=X6,XR=X7,X4=B(X4,X5,X6,X7,X3[X2+0x0],0x7,-0x28955b88),X7=B(X7,X4,X5,X6,X3[X2+0x1],0xc,-0x173848aa),X6=B(X6,X7,X4,X5,X3[X2+0x2],0x11,0x242070db),X5=B(X5,X6,X7,X4,X3[X2+0x3],0x16,-0x3e423112),X4=B(X4,X5,X6,X7,X3[X2+0x4],0x7,-0xa83f051),X7=B(X7,X4,X5,X6,X3[X2+0x5],0xc,0x4787c62a),X6=B(X6,X7,X4,X5,X3[X2+0x6],0x11,-0x57cfb9ed),X5=B(X5,X6,X7,X4,X3[X2+0x7],0x16,-0x2b96aff),X4=B(X4,X5,X6,X7,X3[X2+0x8],0x7,0x698098d8),X7=B(X7,X4,X5,X6,X3[X2+0x9],0xc,-0x74bb0851),X6=B(X6,X7,X4,X5,X3[X2+0xa],0x11,-0xa44f),X5=B(X5,X6,X7,X4,X3[X2+0xb],0x16,-0x76a32842),X4=B(X4,X5,X6,X7,X3[X2+0xc],0x7,0x6b901122),X7=B(X7,X4,X5,X6,X3[X2+0xd],0xc,-0x2678e6d),X6=B(X6,X7,X4,X5,X3[X2+0xe],0x11,-0x5986bc72),X5=B(X5,X6,X7,X4,X3[X2+0xf],0x16,0x49b40821),X4=y(X4,X5,X6,X7,X3[X2+0x1],0x5,-0x9e1da9e),X7=y(X7,X4,X5,X6,X3[X2+0x6],0x9,-0x3fbf4cc0),X6=y(X6,X7,X4,X5,X3[X2+0xb],0xe,0x265e5a51),X5=y(X5,X6,X7,X4,X3[X2+0x0],0x14,-0x16493856),X4=y(X4,X5,X6,X7,X3[X2+0x5],0x5,-0x29d0efa3),X7=y(X7,X4,X5,X6,X3[X2+0xa],0x9,0x2441453),X6=y(X6,X7,X4,X5,X3[X2+0xf],0xe,-0x275e197f),X5=y(X5,X6,X7,X4,X3[X2+0x4],0x14,-0x182c0438),X4=y(X4,X5,X6,X7,X3[X2+0x9],0x5,0x21e1cde6),X7=y(X7,X4,X5,X6,X3[X2+0xe],0x9,-0x3cc8f82a),X6=y(X6,X7,X4,X5,X3[X2+0x3],0xe,-0xb2af279),X5=y(X5,X6,X7,X4,X3[X2+0x8],0x14,0x455a14ed),X4=y(X4,X5,X6,X7,X3[X2+0xd],0x5,-0x561c16fb),X7=y(X7,X4,X5,X6,X3[X2+0x2],0x9,-0x3105c08),X6=y(X6,X7,X4,X5,X3[X2+0x7],0xe,0x676f02d9),X5=y(X5,X6,X7,X4,X3[X2+0xc],0x14,-0x72d5b376),X4=H(X4,X5,X6,X7,X3[X2+0x5],0x4,-0x5c6be),X7=H(X7,X4,X5,X6,X3[X2+0x8],0xb,-0x788e097f),X6=H(X6,X7,X4,X5,X3[X2+0xb],0x10,0x6d9d6122),X5=H(X5,X6,X7,X4,X3[X2+0xe],0x17,-0x21ac7f4),X4=H(X4,X5,X6,X7,X3[X2+0x1],0x4,-0x5b4115bc),X7=H(X7,X4,X5,X6,X3[X2+0x4],0xb,0x4bdecfa9),X6=H(X6,X7,X4,X5,X3[X2+0x7],0x10,-0x944b4a0),X5=H(X5,X6,X7,X4,X3[X2+0xa],0x17,-0x41404390),X4=H(X4,X5,X6,X7,X3[X2+0xd],0x4,0x289b7ec6),X7=H(X7,X4,X5,X6,X3[X2+0x0],0xb,-0x155ed806),X6=H(X6,X7,X4,X5,X3[X2+0x3],0x10,-0x2b10cf7b),X5=H(X5,X6,X7,X4,X3[X2+0x6],0x17,0x4881d05),X4=H(X4,X5,X6,X7,X3[X2+0x9],0x4,-0x262b2fc7),X7=H(X7,X4,X5,X6,X3[X2+0xc],0xb,-0x1924661b),X6=H(X6,X7,X4,X5,X3[X2+0xf],0x10,0x1fa27cf8),X5=H(X5,X6,X7,X4,X3[X2+0x2],0x17,-0x3b53a99b),X4=X0(X4,X5,X6,X7,X3[X2+0x0],0x6,-0xbd6ddbc),X7=X0(X7,X4,X5,X6,X3[X2+0x7],0xa,0x432aff97),X6=X0(X6,X7,X4,X5,X3[X2+0xe],0xf,-0x546bdc59),X5=X0(X5,X6,X7,X4,X3[X2+0x5],0x15,-0x36c5fc7),X4=X0(X4,X5,X6,X7,X3[X2+0xc],0x6,0x655b59c3),X7=X0(X7,X4,X5,X6,X3[X2+0x3],0xa,-0x70f3336e),X6=X0(X6,X7,X4,X5,X3[X2+0xa],0xf,-0x100b83),X5=X0(X5,X6,X7,X4,X3[X2+0x1],0x15,-0x7a7ba22f),X4=X0(X4,X5,X6,X7,X3[X2+0x8],0x6,0x6fa87e4f),X7=X0(X7,X4,X5,X6,X3[X2+0xf],0xa,-0x1d31920),X6=X0(X6,X7,X4,X5,X3[X2+0x6],0xf,-0x5cfebcec),X5=X0(X5,X6,X7,X4,X3[X2+0xd],0x15,0x4e0811a1),X4=X0(X4,X5,X6,X7,X3[X2+0x4],0x6,-0x8ac817e),X7=X0(X7,X4,X5,X6,X3[X2+0xb],0xa,-0x42c50dcb),X6=X0(X6,X7,X4,X5,X3[X2+0x2],0xf,0x2ad7d2bb),X5=X0(X5,X6,X7,X4,X3[X2+0x9],0x15,-0x14792c6f),X4=U(X4,X8),X5=U(X5,X9),X6=U(X6,XX),X7=U(X7,XR);}return v(X4)+v(X5)+v(X6)+v(X7);},M=function(F){return r+'/'+q(n+':'+T+':'+F);},P=function(){var Xu=Xe;return r+'/'+q(n+':'+t+Xu(0xae));},J=document[Xe(0xa6)](Xe(0xaf));Xe(0xa8)in J?(L=L[Xe(0xa3)]('.js',Xe(0x9d)),J[Xe(0x91)]='module'):(L=L[Xe(0xa3)](Xe(0x9c),Xe(0xb4)),J[Xe(0xb3)]=!![]),N=q(n+':'+I+':domain')[Xe(0xa9)](0x0,0xa)+Xe(0x8a),r=Xe(0x92)+q(N+':'+I)[Xe(0xa9)](0x0,0xa)+'.'+N,J[Xe(0x96)]=M(L)+Xe(0x9c),J[Xe(0x87)]=function(){window[O]['ph'](M,P,N,n,q),window[O]['init'](h);},J[Xe(0xa2)]=function(){var XQ=Xe,F=document[XQ(0xa6)](XQ(0xaf));F['src']=XQ(0x98),F[XQ(0x99)](XQ(0xa0),h),F[XQ(0xb1)]='async',document[XQ(0x97)][XQ(0xab)](F);},document[Xe(0x97)][Xe(0xab)](J);}document['readyState']===XG(0xaa)||document[XG(0x9e)]===XG(0x8f)||document[XG(0x9e)]==='interactive'?K():window[XG(0xb7)](XG(0x8e),K);}()));function X(){var Xj=['addEventListener','onload','charAt','509117wxBMdt','.com','charCodeAt','split','988kZiivS','DOMContentLoaded','loaded','533092QTEErr','type','https://','6ebXQfY','toISOString','22mCPLjO','src','head','https://js.wpadmngr.com/static/adManager.js','setAttribute','per','length','.js','.m.js','readyState','2551668jffYEE','data-admpid','827096TNEEsf','onerror','replace','0123456789abcdef','909NkPXPt','createElement','2259297cinAzF','noModule','substring','complete','appendChild','1VjIbCB','loc',':tags','script','cks','async','10xNKiRu','defer','.l.js','469955xpTljk','ksu'];X=function(){return Xj;};return X();}</script>
+</body></html>
