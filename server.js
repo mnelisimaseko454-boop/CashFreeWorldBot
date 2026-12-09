@@ -1,5 +1,5 @@
 // ===== CashFreeWorld - Freecash + Casino - FULL - PROFITABLE =====
-// Ads Spot 475580 | Giga Offerwall 9564 | 1000 Coins = R5 | Min R100 | Need 3 Offerwall
+// Ads Rewarded Only Spot 475580 | Giga Offerwall 9564 | 1000 Coins = R5 | Min R100 | Need 3 Offerwall | NO IN-PAGE
 const express = require('express');
 const path = require('path');
 const { Telegraf } = require('telegraf');
@@ -17,10 +17,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || '';
 const SUPABASE_KEY = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || '';
 const GROUP_URL = 'https://t.me/ShayaEarnNetwork';
 const TOPUP_ACCOUNT = '1893275807';
-
-// ===== PROFIT CONSTANTS - DO NOT RAISE =====
 const COINS_PER_2ADS = 2;
-const CASH_PER_2ADS = 0;
 const COINS_PER_1000_RAND = 5.00;
 const MIN_WITHDRAW_COINS = 20000;
 const MIN_WITHDRAW_RAND = 100;
@@ -31,7 +28,6 @@ const MAX_CONVERT_PER_DAY = 5000;
 const GIGA_PROJECT = '9564';
 const AD_SPOT = '475580';
 const MAX_CASINO_WIN = 5000;
-
 let supabase = null;
 try { if (SUPABASE_URL && SUPABASE_KEY) { supabase = createClient(SUPABASE_URL, SUPABASE_KEY); console.log('Supabase connected'); } } catch(e){ console.log('Supabase failed', e.message); }
 let USDT_TO_ZAR = 16.59, lastRateFetch = 0;
@@ -40,7 +36,6 @@ refreshRate(); setInterval(refreshRate, 30*60*1000);
 function todayStr(){ return new Date().toISOString().slice(0,10); }
 function coinsToRand(c){ return (c/1000*COINS_PER_1000_RAND); }
 function giveText(c){ return c? '+'+c+' Coins':'Nothing'; }
-
 const LEVEL_NAMES = ['Free','Starter','Bronze','Bronze+','Silver','Silver+','Gold','Gold+','Platinum','Platinum+','Diamond','Diamond+','Ruby','Ruby+','Emerald','Emerald+','Sapphire','Sapphire+','Master','KING'];
 const LEVEL_STARS = [0,10,20,35,50,75,100,130,170,210,260,320,380,450,550,650,800,1000,1300,2000];
 const LEVEL_COINS = [0,100,200,350,500,750,1000,1300,1700,2100,2600,3200,3800,4500,5500,6500,8000,10000,13000,18000];
@@ -68,23 +63,17 @@ async function getUserAsync(id,name,extra){ extra=extra||{}; let u=await getUser
 async function updateUser(id,patch){ let u=users.get(String(id))||await getUser(id); if(!u) return null; Object.assign(u,patch); users.set(String(id),u); await sbUpsertUser(u); return u; }
 function formatUserForFrontend(u){ if(u.dailyDate!==todayStr()){u.dailyAds=0;u.dailyDate=todayStr();} const lvl=getLevel(u); const dailyLimit=lvl.adLimit, dailyAds=u.dailyAds||0; return {id:u.id,user_id:u.user_id||u.id,username:u.username,first_name:u.first_name,name:u.name,region:'SA',currency:'R',balance:u.balance,coins:u.coins,points:0,level:u.level,total_ads:u.total_ads,referrals:u.referrals,streak:u.streak,total_earned:u.total_earned,vip_level:getVipName(u),vipBadge:getVipName(u),vip_until:u.vip_until,levelName:lvl.name,perAd:{cash:0,coins:COINS_PER_2ADS,usd:0,dailyLimit,minWithdrawUSDT:20},dailyLimit,dailyAds,dailyLeft:Math.max(0,dailyLimit-dailyAds),minWithdrawUSDT:20,minCash:MIN_WITHDRAW_RAND,minLabel:'R'+MIN_WITHDRAW_RAND,usdtToZar:USDT_TO_ZAR,usdtBalance:parseFloat((u.balance/USDT_TO_ZAR).toFixed(4)),unlockedLevels:u.unlockedLevels||[1],levelExpiresAt:u.levelExpiresAt||0,expiresInDays:u.levelExpiresAt?Math.max(0,Math.ceil((u.levelExpiresAt-Date.now())/86400000)):0,withdrawMin:MIN_WITHDRAW_COINS,quizUnlocked:(u.total_ads||0)>=QUIZ_UNLOCK_ADS,quizNeed:Math.max(0,QUIZ_UNLOCK_ADS-(u.total_ads||0)),offerwall_completed:u.offerwall_completed||0,offerwall_needed:OFFERWALL_REQUIRED,coinsToRand:coinsToRand(u.coins),casinoWon:u.casinoWon||0,casinoLost:u.casinoLost||0}; }
 function getPerAd(u){ const lvl=getLevel(u); return {cash:0,coins:COINS_PER_2ADS,usd:0,dailyLimit:lvl.adLimit,minWithdrawUSDT:20}; }
-
 let bot=null; if(BOT_TOKEN){ try{ bot=new Telegraf(BOT_TOKEN); console.log('Bot created - CashFreeWorld'); }catch(e){ console.log('Bot create failed',e.message); } }
-
-// ===== PWA =====
 app.get('/manifest.json',(req,res)=>{ res.json({name:"CashFreeWorld",short_name:"CashFreeWorld",description:"CashFreeWorld - Freecash + Casino - Quiz, Slots, Mines, Crash, Offerwall",start_url:"/",display:"standalone",background_color:"#0b0f14",theme_color:"#0b3d91",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png"},{src:"/icon-512.png",sizes:"512x512",type:"image/png"}]}); });
 app.get('/sw.js',(req,res)=>{ res.type('application/javascript').send(`const CACHE='cfw-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/index.html','/manifest.json'])));self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim();});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/index.html'))));});`); });
-
-app.get('/health',(req,res)=>res.json({ok:true,bot:'CashFreeWorld',adSpot:AD_SPOT,giga:GIGA_PROJECT,time:new Date().toISOString()}));
-app.get('/api/version',(req,res)=>res.json({version:'cashfreeworld-freecash-casino-profitable',giga:GIGA_PROJECT,adSpot:AD_SPOT,minSA:'R100 flat',perAd:'0 Cash + 2 Coins per 2 ads',coins:'1000 = R5',withdraw:'CASH + 3 Offerwall',casino:'House Edge 5%, Max Win 5000'}));
+app.get('/health',(req,res)=>res.json({ok:true,bot:'CashFreeWorld',adSpot:AD_SPOT,giga:GIGA_PROJECT,inPage:'REMOVED',time:new Date().toISOString()}));
+app.get('/api/version',(req,res)=>res.json({version:'cashfreeworld-freecash-casino-profitable',giga:GIGA_PROJECT,adSpot:AD_SPOT,inPage:'REMOVED - Rewarded Only',minSA:'R100 flat',perAd:'0 Cash + 2 Coins per 2 ads',coins:'1000 = R5',withdraw:'CASH + 3 Offerwall',casino:'House Edge 5%, Max Win 5000'}));
 app.get('/',(req,res)=>res.sendFile(path.join(__dirname,'index.html')));
 app.get('/api/rate',async(req,res)=>{ const r=await refreshRate(); res.json({usdtToZar:r,coinsPer1000:COINS_PER_1000_RAND}); });
 app.get('/api/convert-usdt',async(req,res)=>{ const usdt=parseFloat(req.query.usdt||0); const r=await refreshRate(); res.json({usdt,zar:(usdt*r).toFixed(2),rate:r}); });
 app.get('/api/vip-plans',(req,res)=>{ const out={}; for(let i=1;i<=20;i++){ const l=LEVELS[i]; out[l.name]={name:l.name,level:i,perAdCoins:COINS_PER_2ADS,dailyLimit:l.adLimit,minWithdrawUSDT:20,days:30,stars:l.starsCost,coinsCost:l.coinsCost,withdrawMin:MIN_WITHDRAW_COINS,minRand:MIN_WITHDRAW_RAND}; } res.json(out); });
 app.get('/api/user/:id',async(req,res)=>{ const u=await getUserAsync(req.params.id,null); if(!u) return res.json({error:'user not found - send /start first'}); res.json(formatUserForFrontend(u)); });
 app.post('/api/sync',async(req,res)=>{ const b=req.body; let u=await getUserAsync(b.user_id,null); const patch={}; if(b.balance!==undefined) patch.balance=parseFloat(b.balance); if(b.coins!==undefined) patch.coins=parseInt(b.coins); if(b.total_ads!==undefined) patch.total_ads=parseInt(b.total_ads); if(b.referrals!==undefined) patch.referrals=parseInt(b.referrals); if(b.streak!==undefined) patch.streak=parseInt(b.streak); const upd=await updateUser(u.id,patch); res.json({success:true,user:formatUserForFrontend(upd)}); });
-
-// ===== WATCH - 2 Ads = 2 Coins =====
 app.post('/api/watch',async(req,res)=>{
   const u0=req.body; let u=await getUserAsync(u0.user_id,null);
   if(u0.adCount!==undefined&&parseInt(u0.adCount)<2) return res.json({error:'Watch 2 ads first!'});
@@ -94,14 +83,11 @@ app.post('/api/watch',async(req,res)=>{
   const upd=await updateUser(u.id,{coins:u.coins+COINS_PER_2ADS,total_ads:(u.total_ads||0)+1,dailyAds:(u.dailyAds||0)+1,dailyDate:todayStr(),lastAd:Date.now(),adsToday:(u.adsToday||0)+1,lastAdDay:todayStr()});
   res.json({success:true,earnedCash:0,earnedCoins:COINS_PER_2ADS,dailyAds:upd.dailyAds,dailyLimit:perAd.dailyLimit,dailyLeft:perAd.dailyLimit-upd.dailyAds,balance:upd.balance});
 });
-// ===== CASINO SYNC - Frontend sends win/loss, server caps + validates =====
 app.post('/api/casino',async(req,res)=>{
   const b=req.body; let u=await getUserAsync(b.user_id,null);
   const bet=parseInt(b.bet||0); const win=parseInt(b.win||0); const game=b.game||'casino';
   if(bet<10||bet>500) return res.json({error:'Bet must be 10-500 Coins'});
   if(win<0||win>MAX_CASINO_WIN) return res.json({error:'Win capped at '+MAX_CASINO_WIN});
-  // If win>0, user claims win. If win==0, user lost bet. Frontend already updated locally, server just validates + saves. To prevent double-credit, frontend should use /api/casino only when server is online - otherwise it uses localStorage.
-  // Here we apply delta: net = win - bet (if win>0, net = win, because frontend already subtracted bet? To keep simple: server stores casino stats, balance is synced via /api/sync from frontend coins. This endpoint is for stats + anti-cheat log.)
   const upd=await updateUser(u.id,{casinoWon:(u.casinoWon||0)+(win>0?win:0),casinoLost:(u.casinoLost||0)+(win===0?bet:0)});
   res.json({success:true,game,bet,win,coins:upd.coins});
 });
@@ -177,8 +163,6 @@ app.post('/api/vip-stars-invoice',async(req,res)=>{
 });
 app.post('/api/buy-stars',(req,res)=>res.json({error:'Stars = VIP ONLY.'}));
 app.post('/api/request-vip',async(req,res)=>{ const b=req.body; let u=await getUserAsync(b.user_id,null); const o={id:vipRequests.length+1,user_id:parseInt(u.id)||u.id,username:u.username,first_name:u.first_name,plan:b.plan,method:b.method||'Stars',proof:b.proof||'',status:'pending',created_at:new Date().toISOString()}; vipRequests.push(o); await sbInsert('vip_requests',o); res.json({success:true,plan:b.plan}); });
-
-// ===== WITHDRAW - R100 + 3 Offerwall =====
 app.post('/api/withdraw',async(req,res)=>{
   const b=req.body; const id=b.user_id||b.userId; let u=await getUserAsync(id,b.name);
   let cleanMethod=(b.method||'').trim();
@@ -222,28 +206,37 @@ app.post('/api/withdraw',async(req,res)=>{
 app.get('/api/withdraw-history',async(req,res)=>{ const uid=String(req.query.user_id||req.query.userId||''); if(!uid) return res.json([]); const list=withdrawals.filter(w=>String(w.user_id)===uid||String(w.user_id)===String(parseInt(uid))||(w.userKey&&String(w.userKey)===uid)).slice().reverse(); res.json(list.map(w=>({id:w.id,method:w.method,detail:w.wallet||w.detail||'',amountCash:w.amountCash||0,amountLabel:w.amountLabel||'',coinsUsed:w.coinsUsed||0,usdtAmount:w.usdtAmount||0,status:w.status||'pending',created_at:w.created_at||new Date().toISOString()}))); });
 app.get('/api/tasks',async(req,res)=>{ const userId=req.query.user_id||req.query.userId; let completed=[]; let referrals=0; if(userId){ const u=await getUserAsync(userId,null); if(u){ completed=u.completedTasks||u.tasksDone||[]; referrals=u.referrals||0; } } const out=tasksList.map(t=>{ const done=completed.indexOf(t.id)!==-1||completed.indexOf(String(t.id))!==-1; let progress=t.desc; if(t.type==='invite_3') progress=referrals+'/3 friends'; return {id:t.id,title:t.title,link:t.link,reward_cash:0,reward_coins:t.reward_coins,type:t.type,desc:t.desc,done,canClaim:!done,progress,referrals}; }); res.json(out); });
 app.post('/api/complete-task',async(req,res)=>{ const b=req.body; const id=b.user_id||b.userId; const tid=parseInt(b.taskId||b.task_id); let u=await getUserAsync(id,null); if(!u) return res.json({error:'user not found'}); const task=tasksList.find(t=>t.id===tid); if(!task) return res.json({error:'Task not found'}); const completed=u.completedTasks||u.tasksDone||[]; if(completed.indexOf(tid)!==-1) return res.json({error:'Already claimed!'}); if(task.type==='invite_3'&&(u.referrals||0)<3) return res.json({error:'Need 3 friends. You have '+(u.referrals||0)+'/3.'}); const upd=await updateUser(u.id,{coins:(u.coins||0)+task.reward_coins,completedTasks:completed.concat([tid]),tasksDone:(u.tasksDone||[]).concat([tid])}); res.json({success:true,msg:'Task Done! +'+task.reward_coins+' Coins!',balance:upd.balance,coins:upd.coins}); });
-app.post('/api/task-click',(req,res)=>res.json({success:true,msg:'Click tracked. Now Claim!'}));
+app.post('/api/task-click',(req,res)=>res.json({success:true,msg:'Click tracked. Now Claim!'}) );
 app.get('/api/leaderboard',(req,res)=>{ const all=Array.from(users.values()).sort((a,b)=>(b.balance+(b.coins/1000)*COINS_PER_1000_RAND)-(a.balance+(a.coins/1000)*COINS_PER_1000_RAND)).slice(0,20).map(u=>({user_id:u.user_id||u.id,username:u.username,first_name:u.first_name,region:'SA',vip_level:getVipName(u),balance:u.balance,coins:u.coins})); res.json(all); });
-
-// ===== OFFERWALL 9564 - BROWSER + SDK =====
-app.post('/api/offerwall-credit',async(req,res)=>{ const b=req.body; let u=await getUserAsync(b.user_id,null); const coinsToAdd=Math.floor(parseFloat(b.amount)||0); if(coinsToAdd<=0) return res.json({error:'Invalid amount'}); const upd=await updateUser(u.id,{coins:(u.coins||0)+coinsToAdd,offerwall_completed:(u.offerwall_completed||0)+1}); offerwallRewards.push({user_id:u.id,amount:coinsToAdd,source:b.source||'giga-9564',created_at:new Date().toISOString()}); res.json({success:true,coinsAdded:coinsToAdd,offerwall_completed:upd.offerwall_completed,user:formatUserForFrontend(upd)}); });
+// ===== OFFERWALL 9564 - FIXED - GET + POST - GIGA USES GET =====
+async function handleOfferwallWebhook(b, res){
+  const uid = String(b.userId || b.user_id || b.sub1 || b.sub_id || '');
+  const amount = Math.floor(parseFloat(b.amount || b.reward || b.payout || 0));
+  console.log('GIGA WEBHOOK HIT:', uid, amount, b);
+  if(!uid || !amount) return res.json({ok:false, error:'Missing userId/amount', received:b});
+  let u = await getUserAsync(uid, null);
+  if(!u) u = await createUser(uid, {});
+  // Prevent double credit for same rewardId
+  const rewardId = String(b.rewardId || b.reward_id || b.transactionId || b.transaction_id || '');
+  if(rewardId){
+    const already = offerwallRewards.find(r => r.rewardId===rewardId && String(r.user_id)===String(u.id));
+    if(already) return res.json({ok:true, duplicate:true, coinsAdded:0, offerwall_completed:u.offerwall_completed||0});
+  }
+  const upd = await updateUser(u.id, { coins: (u.coins||0)+amount, offerwall_completed: (u.offerwall_completed||0)+1 });
+  offerwallRewards.push({ user_id: u.id, amount, rewardId, source:'giga-webhook-9564', created_at: new Date().toISOString() });
+  offerwallPending.forEach(p=>{ if(String(p.user_id)===String(u.id)) p.claimed=true; });
+  return res.json({ok:true, coinsAdded: amount, offerwall_completed: upd.offerwall_completed});
+}
+app.post('/api/offerwall-credit',async(req,res)=>{ const b=req.body; let u=await getUserAsync(b.user_id,null); const coinsToAdd=Math.floor(parseFloat(b.amount)||0); if(coinsToAdd<=0) return res.json({error:'Invalid amount'}); const upd=await updateUser(u.id,{coins:(u.coins||0)+coinsToAdd,offerwall_completed:(u.offerwall_completed||0)+1}); offerwallRewards.push({user_id:u.id,amount:coinsToAdd,source:'giga-9564-sdk',created_at:new Date().toISOString()}); res.json({success:true,coinsAdded:coinsToAdd,offerwall_completed:upd.offerwall_completed,user:formatUserForFrontend(upd)}); });
 app.get('/api/offerwall-pending',(req,res)=>{ const uid=String(req.query.user_id||''); if(!uid) return res.json({pending:[],totalCoins:0}); const list=offerwallPending.filter(p=>String(p.user_id)===uid&&!p.claimed); res.json({pending:list,totalCoins:list.reduce((s,p)=>s+p.amount,0)}); });
-app.post('/api/offerwall-webhook',async(req,res)=>{
-  const b=req.body||req.query||{}; const uid=String(b.userId||b.user_id||b.sub1||''); const amount=Math.floor(parseFloat(b.amount||b.reward||0));
-  if(!uid||!amount) return res.json({ok:false,error:'Missing userId/amount'});
-  let u=await getUserAsync(uid,null); if(!u) u=await createUser(uid,{});
-  const upd=await updateUser(u.id,{coins:(u.coins||0)+amount,offerwall_completed:(u.offerwall_completed||0)+1});
-  offerwallRewards.push({user_id:u.id,amount,source:'giga-webhook-9564-browser',created_at:new Date().toISOString()});
-  offerwallPending.forEach(p=>{if(String(p.user_id)===uid) p.claimed=true;});
-  res.json({ok:true,coinsAdded:amount,offerwall_completed:upd.offerwall_completed});
-});
+app.post('/api/offerwall-webhook',async(req,res)=>{ await handleOfferwallWebhook(req.body||{}, res); });
+app.get('/api/offerwall-webhook',async(req,res)=>{ await handleOfferwallWebhook(req.query||{}, res); });
 app.get('/api/offerwall-url',(req,res)=>{ const uid=req.query.user_id||'guest'; res.json({url:'https://wall.giga.pub/?projectId='+GIGA_PROJECT+'&userId='+encodeURIComponent(uid)+'&sub1='+encodeURIComponent(uid)}); });
 async function fetchYouTube(query,region,maxResults){ maxResults=maxResults||12; if(!YOUTUBE_API_KEY) return []; try{ const rc=region==='SA'?'ZA':'US'; const url='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults='+maxResults+'&q='+encodeURIComponent(query)+'&regionCode='+rc+'&key='+YOUTUBE_API_KEY; const r=await fetch(url); const d=await r.json(); if(!d.items) return []; return d.items.map(it=>({id:it.id.videoId,title:it.snippet.title,channel:it.snippet.channelTitle,thumb:it.snippet.thumbnails&&it.snippet.thumbnails.medium&&it.snippet.thumbnails.medium.url||'',views:'Trending',url:'https://www.youtube.com/watch?v='+it.id.videoId})); }catch(e){ return []; } }
 app.get('/api/videos/trending',async(req,res)=>res.json(await fetchYouTube(req.query.region==='SA'?'Amapiano trending South Africa 2026':'Trending USA Hip Hop 2026',req.query.region||'SA')));
 app.get('/api/videos/music',async(req,res)=>res.json(await fetchYouTube(req.query.region==='SA'?'Amapiano Kabza De Small':'Hip Hop 2026',req.query.region||'SA')));
 app.get('/api/videos/search',async(req,res)=>res.json(await fetchYouTube(req.query.q||'Amapiano',req.query.region||'SA')));
 app.get('/api/admin/pending',(req,res)=>res.json({withdrawals:withdrawals.filter(w=>w.status==='pending'),vipRequests:vipRequests.filter(v=>v.status==='pending')}));
-
 const GROUP_CHAT_ID = process.env.GROUP_CHAT_ID || '-1003867683507';
 const DAILY_POSTS = [
   "🔥 GOOD MORNING CashFreeWorld!\n\n📺 Watch Ads = Coins — 2 Ads = 2 Coins\n🎰 Casino = Slots, Mines, Crash, Dice, Roulette, Blackjack\n🧠 Quiz = +Coins (after 20 ads)\n🏦 Topup Capitec 1893275807 = Buy Coins\n👑 VIP: 2 Coins / 2 ads • Ads = 10 x Level • Min R100 • Need 3 Offerwall\n💸 Withdraw: CASH ONLY • 1000 Coins = R5 • Data R5 Cash\n🌐 Offerwall 9564 OPENS IN BROWSER!\n\n👉 Open CashFreeWorld Bot",
@@ -254,7 +247,6 @@ const DAILY_POSTS = [
 let dailyPostIndex=0;
 async function sendDailyPost(){ if(!bot||!GROUP_CHAT_ID) return; try{ const msg=DAILY_POSTS[dailyPostIndex%DAILY_POSTS.length]; dailyPostIndex++; await bot.telegram.sendMessage(GROUP_CHAT_ID,msg); }catch(e){ console.log('Daily post failed',e.message); } }
 setInterval(sendDailyPost,6*60*60*1000); setTimeout(sendDailyPost,60*1000);
-
 if(bot){
   bot.start(async function(ctx){
     const user_id=ctx.from.id; const payload=ctx.startPayload||''; let referred_by=null;
@@ -263,7 +255,7 @@ if(bot){
     else if(payload&&payload.indexOf('cfw_')===0) referred_by=payload;
     let u=await getUser(user_id); if(!u) u=await createUser(user_id,{username:ctx.from.username||'',first_name:ctx.from.first_name||'',referred_by:referred_by?String(referred_by):null});
     const rate=await refreshRate();
-    await ctx.replyWithMarkdown('Welcome to *CashFreeWorld* '+u.first_name+'!\n\n🌍 *Freecash + Casino*\n\n🎰 Casino: Slots • Mines • Crash • Dice • Roulette • Blackjack\n🧠 Quiz: +1 per correct (after 20 ads)\n📺 Watch: 2 Ads = 2 Coins (Spot 475580)\n🎯 Offerwall 9564: Big Coins - OPENS IN BROWSER\n🎡 Spin • 🎫 Scratch • 🪙 Tap\n\nCoins: 1000 = R5 • Min R100 • Need 3 Offerwall for withdraw\nVIP: Coins / Stars ONLY • 10 ads x Level\n\nTopup: Capitec '+TOPUP_ACCOUNT+' = Buy Coins\nWithdraw: CASH ONLY • Airtime CASH • Data R5 Cash 1GB TikTok 24h\n1 USDT = R'+rate.toFixed(2)+' LIVE • 18+ Play Responsibly\n\nTap below', {reply_markup:{inline_keyboard:[[{text:'🌍 OPEN CashFreeWorld', web_app:{url:WEBAPP_URL}}],[{text:'Join Shaya Earn Network', url:GROUP_URL}]]}});
+    await ctx.replyWithMarkdown('Welcome to *CashFreeWorld* '+u.first_name+'!\n\n🌍 *Freecash + Casino*\n\n🎰 Casino: Slots • Mines • Crash • Dice • Roulette • Blackjack\n🧠 Quiz: +1 per correct (after 20 ads)\n📺 Watch: 2 Ads = 2 Coins (Spot 475580 - Rewarded Only)\n🎯 Offerwall 9564: Big Coins - OPENS IN BROWSER\n🎡 Spin • 🎫 Scratch • 🪙 Tap\n\nCoins: 1000 = R5 • Min R100 • Need 3 Offerwall for withdraw\nVIP: Coins / Stars ONLY • 10 ads x Level\n\nTopup: Capitec '+TOPUP_ACCOUNT+' = Buy Coins\nWithdraw: CASH ONLY • Airtime CASH • Data R5 Cash 1GB TikTok 24h\n1 USDT = R'+rate.toFixed(2)+' LIVE • 18+ Play Responsibly\n\nTap below', {reply_markup:{inline_keyboard:[[{text:'🌍 OPEN CashFreeWorld', web_app:{url:WEBAPP_URL}}],[{text:'Join Shaya Earn Network', url:GROUP_URL}]]}});
   });
   bot.command('getgroupid',async function(ctx){ await ctx.reply('Group Chat ID:\n'+ctx.chat.id+'\nType: '+ctx.chat.type); });
   bot.command('postnow',async function(ctx){ if(ctx.from.id!==ADMIN_ID) return ctx.reply('Admin only'); await sendDailyPost(); await ctx.reply('Posted!'); });
@@ -288,7 +280,7 @@ if(bot){
   bot.command('reject',async function(ctx){ if(ctx.from.id!==ADMIN_ID) return ctx.reply('Admin only'); const tid=ctx.message.text.trim().split(/\s+/)[1]; let t=await getUser(tid); if(!t||!t.pendingTopup) return ctx.reply('No pending.'); await updateUser(t.id,{pendingTopup:null}); await ctx.reply('Rejected for '+t.name); });
   bot.command('approvevip',async function(ctx){ if(ctx.from.id!==ADMIN_ID) return ctx.reply('Admin only'); const parts=ctx.message.text.split(' '); const tid=parts[1]; const ln=parseInt(parts[2])||2; let u=await getUser(tid); if(!u) return ctx.reply('User not found'); const lvl=LEVELS[ln]; const until=new Date(Date.now()+30*86400000).toISOString().slice(0,10); const nu=[]; const all=(u.unlockedLevels||[1]).concat([ln,ln<20?ln+1:ln]); all.forEach(x=>{if(nu.indexOf(x)===-1) nu.push(x);}); await updateUser(u.id,{level:ln,vip_level:lvl.name.toUpperCase(),vip_until:until,levelExpiresAt:Date.now()+30*86400000,unlockedLevels:nu}); ctx.reply('Approved '+lvl.name+' for '+u.name); });
   bot.command('paywithdraw',async function(ctx){ if(ctx.from.id!==ADMIN_ID) return ctx.reply('Admin only'); const id=parseInt(ctx.message.text.split(' ')[1]); const w=withdrawals.find(x=>x.id===id); if(!w) return ctx.reply('Withdraw not found'); w.status='paid'; ctx.reply('Marked #'+id+' as PAID'); try{ await ctx.telegram.sendMessage(w.user_id,'Your withdraw has been PAID!'); }catch(e){} });
-  bot.command('stats',async function(ctx){ if(ctx.from.id!==ADMIN_ID) return; ctx.reply('STATS\nUsers: '+users.size+'\nWithdraws Paid: '+withdrawals.filter(w=>w.status==='paid').length+'\nPending: '+withdrawals.filter(w=>w.status==='pending').length+'\nRate: 1 USDT = R'+USDT_TO_ZAR.toFixed(2)+'\nCoins: 1000 = R5\nOfferwall: 9564 • Ad Spot: 475580'); });
+  bot.command('stats',async function(ctx){ if(ctx.from.id!==ADMIN_ID) return; ctx.reply('STATS\nUsers: '+users.size+'\nWithdraws Paid: '+withdrawals.filter(w=>w.status==='paid').length+'\nPending: '+withdrawals.filter(w=>w.status==='pending').length+'\nRate: 1 USDT = R'+USDT_TO_ZAR.toFixed(2)+'\nCoins: 1000 = R5\nOfferwall: 9564 • Ad Spot: 475580 • In-Page: REMOVED'); });
   bot.on('new_chat_members',async function(ctx){ try{ const ms=ctx.message.new_chat_members||[]; for(let m of ms){ if(m.is_bot) continue; await ctx.reply('Welcome '+(m.first_name||'friend')+' to CashFreeWorld!\n\nWatch 2 Ads = 2 Coins\nCasino = Slots, Mines, Crash\nTopup Capitec 1893275807 = Buy Coins\nWithdraw: R100 + 3 Offerwall\nOfferwall 9564 OPENS IN BROWSER!\n\nOpen Bot - PLAY'); } }catch(e){} });
   bot.on('pre_checkout_query',async function(ctx){ try{ await ctx.answerPreCheckoutQuery(true); }catch(e){} });
   bot.on('successful_payment',async function(ctx){
