@@ -1,7 +1,7 @@
 const express=require('express'),path=require('path'),{Telegraf}=require('telegraf'),{createClient}=require('@supabase/supabase-js');
 const app=express();app.use(express.json());
 const PORT=process.env.PORT||10000,BOT_TOKEN=process.env.BOT_TOKEN||'',WEBAPP_URL=process.env.WEBAPP_URL||'https://cashfreeworldbot.onrender.com',ADMIN_ID=parseInt(process.env.ADMIN_ID||'0'),SUPABASE_URL=process.env.SUPABASE_URL||'',SUPABASE_KEY=process.env.SUPABASE_KEY||'';
-const VERSION='v11';
+const VERSION='v12';
 const CAPITEC='1893275807',GRAM='UQDXI0fdp9uzSmWQoLf5CkhCqUfBj_clS25eHM5WOyxAxKHr',TRON='TKDFHbQujk9dRiRbAUm6UzmPAWSo5USNSQ',USDT=TRON;
 const COINS_2ADS=2,OFFER_NEED=3,MAX_CONVERT=5000,GIGA='9564',MAX_WIN=5000,REF_COINS=10,REF_PCT=0.10,DAILY_FREE=10;
 const OFFERWALL_REWARD_RATE=0.5;
@@ -178,9 +178,38 @@ app.post('/api/offerwall-webhook',async(req,res)=>await handleOW(req.body||{},re
 app.get('/api/offerwall-webhook',async(req,res)=>await handleOW(req.query||{},res));
 app.get('/api/offerwall-url',(req,res)=>{const uid=req.query.user_id||'guest';res.json({url:'https://wall.giga.pub/?projectId='+GIGA+'&userId='+encodeURIComponent(uid)+'&sub1='+encodeURIComponent(uid)});});
 let bot=null;if(BOT_TOKEN){try{bot=new Telegraf(BOT_TOKEN);}catch(e){console.log('Bot fail',e.message);}}
-const GROUP_ID=process.env.GROUP_CHAT_ID||'-1003867683507';
-const POSTS=["GOOD MORNING CashFreeWorld!\nWatch Ads = Coins - 2 Ads = 2 Coins\nTopup Capitec 1893275807\nVIP: Capitec / Gram / Tron / USDT / Stars\nWithdraw: Min R100 / $6\nOfferwall 9564!","WHO WON TODAY?\nTopup R29 = 500 Coins\nCapitec: 1893275807\nInvite 3 friends = +30 Coins + 10% Forever!"];
-let postIdx=0;async function sendPost(){if(!bot||!GROUP_ID)return;try{await bot.telegram.sendMessage(GROUP_ID,POSTS[postIdx%POSTS.length]);postIdx++;}catch(e){}}setInterval(sendPost,6*60*60*1000);setTimeout(sendPost,60*1000);
+const GROUP_ID=process.env.GROUP_CHAT_ID||'@ShayaEarnNetwork';
+const DAILY_POSTS=[
+{photo:'https://picsum.photos/seed/cfw-day1/800/450',text:'☀️ DAY 1 - GOOD MORNING CashFreeWorld!\n\nWatch Ads = Coins - 2 Ads = 2 Coins\nQuiz - Watch - Offerwall 9564\nTopup Capitec 1893275807\nWithdraw: Min R100 / $6\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day2/800/450',text:'🎬 DAY 2 - WATCH & EARN\n\nWatch 1 Ad = +2 Coins\n1000 Coins = R5\nDaily: Claim +20 Coins\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day3/800/450',text:'🧠 DAY 3 - QUIZ & EARN\n\nQuiz = +1 Coin per correct answer\nTop 1 Leaderboard = 100 Coins\nTimer 15s - Be fast!\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day4/800/450',text:'🎁 DAY 4 - OFFERWALL 9564\n\nComplete Offers = Big Coins\nDownload & Earn +15 / +20 Coins\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day5/800/450',text:'👑 DAY 5 - VIP LEVELS\n\nVIP = More Ads / Day\nL2 Starter - R29 / 100 Coins\nL20 KING - R1999 / 18000 Coins\nPay: Capitec / Gram / Tron / USDT / Stars\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day6/800/450',text:'💸 DAY 6 - WITHDRAW DAY\n\nMin Withdraw R100 / $6\nPay: Capitec / Gram / Tron / USDT\nConvert 1000 Coins = R5\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day7/800/450',text:'🤝 DAY 7 - INVITE & EARN 10% FOREVER\n\nInvite 3 Friends = +30 Coins\nShare your link = 10% of their earnings forever!\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day8/800/450',text:'🔥 DAY 8 - TOPUP BONUS\n\nR29 = 500 Coins\nR79 = 1500 Coins\nR179 = 4000 Coins\nCapitec: 1893275807\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day9/800/450',text:'🏆 DAY 9 - LEADERBOARD\n\nTop 10 = Featured!\nTop 1 = 100 Coins bonus\nPlay daily to stay Top 1!\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day10/800/450',text:'💎 DAY 10 - GRAM / TRON / USDT\n\nGram: UQDX...KHr\nTron: TKDF...NSQ\nOnly TON to Gram, only Tron to Tron/USDT\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day11/800/450',text:'⭐ DAY 11 - STARS VIP\n\nBuy VIP with Telegram Stars in app!\nNo bank needed - Stars only\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day12/800/450',text:'📥 DAY 12 - DOWNLOAD & EARN\n\nDownload Telegram / WhatsApp / TikTok\nWatch 1 Ad = Claim +15 / +20 Coins\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day13/800/450',text:'🎯 DAY 13 - DAILY STREAK\n\nClaim Daily +20 Coins every day\nStreak = More rewards\nDon\'t miss a day!\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day14/800/450',text:'🚀 DAY 14 - START TODAY\n\nNew? 3 steps:\n1. Open @CashFreeWorldBot\n2. Watch / Quiz / Offers = Coins\n3. Convert - Withdraw R100+\n\n👉 Open @CashFreeWorldBot'}
+];
+let _lastPostDay='';
+async function sendDailyPost(){
+  if(!bot||!GROUP_ID)return;
+  const d=today();
+  if(_lastPostDay===d)return;
+  try{
+    const dayNum=Math.floor(Date.now()/86400000);
+    const p=DAILY_POSTS[dayNum%DAILY_POSTS.length];
+    await bot.telegram.sendPhoto(GROUP_ID,p.photo,{caption:p.text,reply_markup:{inline_keyboard:[[{text:'🚀 OPEN CashFreeWorld',url:'https://t.me/CashFreeWorldBot'}]]}});
+    _lastPostDay=d;
+    console.log('Daily post sent to '+GROUP_ID+' day '+dayNum+' idx '+(dayNum%DAILY_POSTS.length));
+  }catch(e){console.log('Daily post fail',e.message);}
+}
+setInterval(sendDailyPost,60*60*1000);
+setTimeout(sendDailyPost,60*1000);
 if(bot){
   const menu=(u)=>{return{reply_markup:{inline_keyboard:[[{text:'OPEN CashFreeWorld',web_app:{url:WEBAPP_URL}}],[{text:'Balance',callback_data:'btn_balance'},{text:'VIP',callback_data:'btn_vip'}],[{text:'Withdraw',callback_data:'btn_withdraw'},{text:'Offers',callback_data:'btn_offers'}]]}};};
   bot.start(async(ctx)=>{
