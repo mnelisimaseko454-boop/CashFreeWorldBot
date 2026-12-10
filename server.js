@@ -1,7 +1,7 @@
 const express=require('express'),path=require('path'),{Telegraf}=require('telegraf'),{createClient}=require('@supabase/supabase-js');
 const app=express();app.use(express.json());
 const PORT=process.env.PORT||10000,BOT_TOKEN=process.env.BOT_TOKEN||'',WEBAPP_URL=process.env.WEBAPP_URL||'https://cashfreeworldbot.onrender.com',ADMIN_ID=parseInt(process.env.ADMIN_ID||'0'),SUPABASE_URL=process.env.SUPABASE_URL||'',SUPABASE_KEY=process.env.SUPABASE_KEY||'';
-const VERSION='v12';
+const VERSION='v13';
 const CAPITEC='1893275807',GRAM='UQDXI0fdp9uzSmWQoLf5CkhCqUfBj_clS25eHM5WOyxAxKHr',TRON='TKDFHbQujk9dRiRbAUm6UzmPAWSo5USNSQ',USDT=TRON;
 const COINS_2ADS=2,OFFER_NEED=3,MAX_CONVERT=5000,GIGA='9564',MAX_WIN=5000,REF_COINS=10,REF_PCT=0.10,DAILY_FREE=10;
 const OFFERWALL_REWARD_RATE=0.5;
@@ -180,10 +180,10 @@ app.get('/api/offerwall-url',(req,res)=>{const uid=req.query.user_id||'guest';re
 let bot=null;if(BOT_TOKEN){try{bot=new Telegraf(BOT_TOKEN);}catch(e){console.log('Bot fail',e.message);}}
 const GROUP_ID=process.env.GROUP_CHAT_ID||'@ShayaEarnNetwork';
 const DAILY_POSTS=[
-{photo:'https://picsum.photos/seed/cfw-day1/800/450',text:'☀️ DAY 1 - GOOD MORNING CashFreeWorld!\n\nWatch Ads = Coins - 2 Ads = 2 Coins\nQuiz - Watch - Offerwall 9564\nTopup Capitec 1893275807\nWithdraw: Min R100 / $6\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day1/800/450',text:'☀️ DAY 1 - GOOD MORNING CashFreeWorld!\n\nWatch Ads = Coins - 2 Ads = 2 Coins\nQuiz - Watch\nTopup Capitec 1893275807\nWithdraw: Min R100 / $6\n\n👉 Open @CashFreeWorldBot'},
 {photo:'https://picsum.photos/seed/cfw-day2/800/450',text:'🎬 DAY 2 - WATCH & EARN\n\nWatch 1 Ad = +2 Coins\n1000 Coins = R5\nDaily: Claim +20 Coins\n\n👉 Open @CashFreeWorldBot'},
 {photo:'https://picsum.photos/seed/cfw-day3/800/450',text:'🧠 DAY 3 - QUIZ & EARN\n\nQuiz = +1 Coin per correct answer\nTop 1 Leaderboard = 100 Coins\nTimer 15s - Be fast!\n\n👉 Open @CashFreeWorldBot'},
-{photo:'https://picsum.photos/seed/cfw-day4/800/450',text:'🎁 DAY 4 - OFFERWALL 9564\n\nComplete Offers = Big Coins\nDownload & Earn +15 / +20 Coins\n\n👉 Open @CashFreeWorldBot'},
+{photo:'https://picsum.photos/seed/cfw-day4/800/450',text:'🎁 DAY 4 - OFFERS\n\nComplete Offers = Big Coins\nDownload & Earn +15 / +20 Coins\n\n👉 Open @CashFreeWorldBot'},
 {photo:'https://picsum.photos/seed/cfw-day5/800/450',text:'👑 DAY 5 - VIP LEVELS\n\nVIP = More Ads / Day\nL2 Starter - R29 / 100 Coins\nL20 KING - R1999 / 18000 Coins\nPay: Capitec / Gram / Tron / USDT / Stars\n\n👉 Open @CashFreeWorldBot'},
 {photo:'https://picsum.photos/seed/cfw-day6/800/450',text:'💸 DAY 6 - WITHDRAW DAY\n\nMin Withdraw R100 / $6\nPay: Capitec / Gram / Tron / USDT\nConvert 1000 Coins = R5\n\n👉 Open @CashFreeWorldBot'},
 {photo:'https://picsum.photos/seed/cfw-day7/800/450',text:'🤝 DAY 7 - INVITE & EARN 10% FOREVER\n\nInvite 3 Friends = +30 Coins\nShare your link = 10% of their earnings forever!\n\n👉 Open @CashFreeWorldBot'},
@@ -220,13 +220,13 @@ if(bot){
     }
     if(!u.region){const d=autoRegion(ctx);await updateUser(u.id,{region:d});u.region=d;}
     const reg=getReg(u);
-    await ctx.reply('CashFreeWorld '+u.first_name+'! '+reg.flag+'\n\nAuto-detected '+(u.region==='SA'?'South Africa - Rands':'USA - Dollars')+' from your phone - 1000 Coins = '+reg.sym+reg.per1000+' - Min '+reg.minL+'\nQuiz - Watch - Offerwall\nPay: Capitec / Gram / Tron / USDT / Stars\nLinked accounts: '+(u.linkedIds||[u.id]).length,{reply_markup:{inline_keyboard:[[{text:'OPEN CashFreeWorld',web_app:{url:WEBAPP_URL}}],[{text:'Balance',callback_data:'btn_balance'},{text:'VIP',callback_data:'btn_vip'}],[{text:'Withdraw',callback_data:'btn_withdraw'},{text:'Offers',callback_data:'btn_offers'}]]}});
+    await ctx.reply('CashFreeWorld '+u.first_name+'! '+reg.flag+'\n\nQuiz - Watch\nPay: Capitec / Gram / Tron / USDT / Stars\nLinked accounts: '+(u.linkedIds||[u.id]).length,{reply_markup:{inline_keyboard:[[{text:'OPEN CashFreeWorld',web_app:{url:WEBAPP_URL}}],[{text:'Balance',callback_data:'btn_balance'},{text:'VIP',callback_data:'btn_vip'}],[{text:'Withdraw',callback_data:'btn_withdraw'},{text:'Offers',callback_data:'btn_offers'}]]}});
   });
   bot.command('help',async(ctx)=>await ctx.reply('Help - Tap a button - Currency auto-detects from your phone IP',menu(await getU(String(ctx.from.id),null))));
   bot.command('menu',async(ctx)=>await ctx.reply('Menu:',menu(await getU(String(ctx.from.id),null))));
   bot.command('balance',async(ctx)=>{let u=await getU(String(ctx.from.id));const reg=getReg(u);ctx.reply('Balance '+reg.flag+'\nCoins: '+u.coins+' (='+reg.sym+coinsToCash(u.coins,u.region).toFixed(2)+')\nCash: '+reg.sym+u.balance.toFixed(2)+'\nAds: '+(u.dailyAds||0)+'/'+getLvl(u).adLimit+'\nVIP: '+getVip(u)+'\nOfferwall Done: '+(u.offerwall_completed||0)+'\nLinked: '+(u.linkedIds||[u.id]).join(', '),menu(u));});
   bot.command('play',async(ctx)=>await ctx.reply('Tap to Play!',{reply_markup:{inline_keyboard:[[{text:'PLAY NOW',web_app:{url:WEBAPP_URL}}]]}}));
-  bot.command('offers',async(ctx)=>await ctx.reply('Offerwall 9564 - Open app - Offers - Minimum withdrawal R100',{reply_markup:{inline_keyboard:[[{text:'OPEN OFFERS',web_app:{url:WEBAPP_URL}}]]}}));
+  bot.command('offers',async(ctx)=>await ctx.reply('Offers - Open app - Minimum withdrawal R100',{reply_markup:{inline_keyboard:[[{text:'OPEN OFFERS',web_app:{url:WEBAPP_URL}}]]}}));
   bot.command('withdraw',async(ctx)=>{let u=await getU(String(ctx.from.id));const reg=getReg(u);await ctx.reply('Withdraw '+reg.flag+'\nCash: '+reg.sym+(u?u.balance.toFixed(2):'0')+'\nMin: '+reg.minL,{reply_markup:{inline_keyboard:[[{text:'OPEN WITHDRAW',web_app:{url:WEBAPP_URL}}]]}});});
   bot.command('vip',async(ctx)=>{let u=await getU(String(ctx.from.id),ctx.from.first_name);const reg=getReg(u),next=Math.min(20,(u.level||1)+1),lvl=LEVELS[next];await ctx.reply('VIP '+reg.flag+'\nYour: '+getVip(u)+' ('+u.level+'/20)\nNext: L'+next+' '+lvl.name+'\nCost: '+lvl.coinsCost+' Coins OR $'+(VIP_PRICES[next]?VIP_PRICES[next].u:'?')+' / R'+(VIP_PRICES[next]?VIP_PRICES[next].r:'?'),{reply_markup:{inline_keyboard:[[{text:'Buy '+lvl.name+' - '+lvl.starsCost+' Stars',callback_data:'buy_stars_'+next}],[{text:'OPEN VIP',web_app:{url:WEBAPP_URL}}]]}});});
   bot.command('stats',async(ctx)=>{if(ctx.from.id!==ADMIN_ID)return;ctx.reply('STATS\nUsers: '+users.size+'\nWithdraws: '+withdrawals.filter(w=>w.status==='pending').length+' pending\nRate: 1 USDT = R'+USDT_ZAR.toFixed(2));});
@@ -240,7 +240,7 @@ if(bot){
     if(data==='btn_balance'){let u=await getU(String(ctx.from.id));const reg=getReg(u);await ctx.reply('Balance '+reg.flag+'\nCoins: '+u.coins+'\nCash: '+reg.sym+u.balance.toFixed(2),{reply_markup:{inline_keyboard:[[{text:'OPEN',web_app:{url:WEBAPP_URL}}]]}});return;}
     if(data==='btn_vip'){let u=await getU(String(ctx.from.id),ctx.from.first_name);const reg=getReg(u),next=Math.min(20,(u.level||1)+1);await ctx.reply('VIP '+reg.flag+'\nYour: '+getVip(u)+'\nNext: L'+next,{reply_markup:{inline_keyboard:[[{text:'OPEN VIP',web_app:{url:WEBAPP_URL}}]]}});return;}
     if(data==='btn_withdraw'){let u=await getU(String(ctx.from.id));const reg=getReg(u);await ctx.reply('Withdraw '+reg.flag+'\nCash: '+reg.sym+(u?u.balance.toFixed(2):'0'),{reply_markup:{inline_keyboard:[[{text:'OPEN WITHDRAW',web_app:{url:WEBAPP_URL}}]]}});return;}
-    if(data==='btn_offers'){await ctx.reply('Offerwall 9564 - Open app - Offers',{reply_markup:{inline_keyboard:[[{text:'OPEN OFFERS',web_app:{url:WEBAPP_URL}}]]}});return;}
+    if(data==='btn_offers'){await ctx.reply('Offers - Open app',{reply_markup:{inline_keyboard:[[{text:'OPEN OFFERS',web_app:{url:WEBAPP_URL}}]]}});return;}
     if(data.startsWith('approve_')||data.startsWith('reject_')){if(fromId!==ADMIN_ID){try{await ctx.answerCbQuery('Admin only');}catch(e){}return;}}
     if(data.startsWith('approve_vip_')){const p=data.split('_'),uid=p[2],t=parseInt(p[3]);const tu=getUser(uid),lvl=LEVELS[t];if(!tu||!lvl)return;const nu=[];const all=(tu.unlockedLevels||[1]).concat([t,t<20?t+1:t]);all.forEach(x=>{if(nu.indexOf(x)===-1)nu.push(x);});await updateUser(tu.id,{level:t,vip_level:lvl.name.toUpperCase(),vip_until:new Date(Date.now()+30*86400000).toISOString().slice(0,10),levelExpiresAt:Date.now()+30*86400000,unlockedLevels:nu,pendingVip:null});try{await ctx.answerCbQuery('VIP Approved!');}catch(e){}try{await ctx.editMessageText('VIP APPROVED - '+tu.name+' to '+lvl.name);}catch(e){}try{await ctx.telegram.sendMessage(parseInt(uid)||tu.user_id,'VIP APPROVED! '+lvl.name);}catch(e){}return;}
     if(data.startsWith('reject_vip_')){const uid=data.replace('reject_vip_','');const t=getUser(uid);await updateUser(t.id,{pendingVip:null});try{await ctx.answerCbQuery('Rejected');}catch(e){}return;}
