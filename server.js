@@ -50,7 +50,6 @@ async function createUser(id,data){data=data||{};const k=normId(id);let u=getUse
 async function getU(id,name,extra){extra=extra||{};let u=getUser(id);if(name){u.name=name;u.first_name=name;}if(extra.referred_by&&!u.referred_by){u.referred_by=String(extra.referred_by);}if(u.level>1&&u.levelExpiresAt&&Date.now()>u.levelExpiresAt){u.level=Math.max(1,u.level-1);u.levelExpiresAt=0;await updateUser(u.id,{level:u.level,levelExpiresAt:0});}if(u.dailyDate!==today()){u.dailyAds=0;u.dailyDate=today();}if(u.convertDate!==today()){u.convertedToday=0;u.convertDate=today();}return u;}
 async function updateUser(id,p){let u=getUser(id);Object.assign(u,p);if(p.coins!==undefined)u.points=Math.max(u.points||0,p.coins);if(p.points!==undefined)u.coins=Math.max(u.coins||0,p.points);users.set(normId(id),u);if(u.linkedIds)for(let lid of u.linkedIds){users.set(normId(lid),u);}await sbUp(u);return u;}
 function fmt(u){const reg=getReg(u),lvl=getLvl(u);return{id:u.id,user_id:u.user_id||u.id,username:u.username,first_name:u.first_name,name:u.name,region:u.region||'SA',regionFlag:reg.flag,currency:reg.sym,balance:u.balance,coins:u.coins,points:u.points||u.coins,play_points:u.play_points||0,daily_points:u.daily_points||0,coinsValue:parseFloat(coinsToCash(u.coins,u.region).toFixed(2)),level:u.level,total_ads:u.total_ads,referrals:u.referrals,streak:u.streak,total_earned:u.total_earned,vip_level:getVip(u),levelName:lvl.name,dailyLimit:lvl.adLimit,dailyAds:u.dailyAds||0,minWithdrawCash:reg.min,minWithdrawLabel:reg.minL,usdtToZar:USDT_ZAR,withdrawMethods:reg.methods,offerwall_completed:u.offerwall_completed||0,offerwall_needed:OFFER_NEED,casinoWon:u.casinoWon||0,casinoLost:u.casinoLost||0,linkedIds:u.linkedIds||[u.id],auth_source:u.auth_source||'telegram'};}
-// --- DAILY PROFIT - INFO ONLY, NEVER BLOCK/PAUSE WITHDRAWALS ---
 function calcDailyProfit(){
   let totalAds=0,totalOfferwall=0,totalCoins=0,totalBalance=0;
   for(let u of new Map(Array.from(users.values()).map(x=>[x.id,x])).values()){
@@ -139,7 +138,7 @@ app.post('/api/complete-task',async(req,res)=>{const b=req.body;let u=await getU
 app.get('/api/leaderboard',(req,res)=>{
   const all=Array.from(new Map(Array.from(users.values()).map(u=>[u.id,u])).values())
     .sort((a,b)=>(b.balance+coinsToCash(b.coins,b.region))-(a.balance+coinsToCash(a.coins,a.region)));
-  const list=all.slice(0,20).map((u,i)=>({rank:i+1,user_id:u.user_id||u.id,id:u.id,username:u.username,first_name:u.first_name,name:u.first_name||u.name,region:u.region||'SA',vip_level:getVip(u),balance:u.balance,coins:u.coins,totalValue:parseFloat((u.balance+coinsToCash(u.coins,u.region)).toFixed(2)}));
+  const list=all.slice(0,20).map((u,i)=>({rank:i+1,user_id:u.user_id||u.id,id:u.id,username:u.username,first_name:u.first_name,name:u.first_name||u.name,region:u.region||'SA',vip_level:getVip(u),balance:u.balance,coins:u.coins,totalValue:parseFloat((u.balance+coinsToCash(u.coins,u.region)).toFixed(2))}));
   const qid=req.query.user_id||req.query.userId||'';
   if(qid){
     const idx=all.findIndex(u=>String(u.id)===String(qid)||String(u.user_id)===String(qid));
