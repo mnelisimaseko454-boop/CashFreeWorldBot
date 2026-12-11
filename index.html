@@ -3,7 +3,7 @@
 <style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b0f14;color:#fff;padding-bottom:120px}.top{padding:6px 14px 4px;text-align:center;background:linear-gradient(135deg,#0b3d91,#00a651);position:sticky;top:0;z-index:10}.top h1{margin:0;font-size:20px;line-height:1.1}.top p{margin:2px 0;font-size:13px}.top #userLine{font-size:11px}.top #liveFeed{font-size:10px}.card{background:#161d27;border-radius:16px;margin:12px;padding:14px}.bigbtn{width:100%;padding:14px;border:0;border-radius:12px;background:#FFD700;color:#000;font-weight:900;font-size:16px;cursor:pointer;margin:6px 0}.btn2{background:#00a651;color:#fff}.btn3{background:#ff5722;color:#fff}.btn4{background:#2196f3;color:#fff}.btnP{background:#9c27b0;color:#fff}.w{background:#0b0f14;border-radius:12px;padding:14px;text-align:center}.w b{font-size:32px;color:#FFD700}.small{font-size:12px;color:#aaa;line-height:1.5}.hidden{display:none}.tabs{display:flex;gap:6px;margin:8px 12px;flex-wrap:wrap;position:sticky;top:68px;background:#0b0f14;padding:6px 0;z-index:9}.tab{flex:1;min-width:68px;padding:10px;border:0;border-radius:12px;background:#222;color:#fff;font-weight:900;cursor:pointer;font-size:12px}.tab.active{background:#FFD700;color:#000}.q{font-size:18px;font-weight:800;margin:12px 0}.opt{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#222;color:#fff;text-align:left;cursor:pointer}.opt.correct{background:#00a651}.opt.wrong{background:#e53935}.task{background:#222;padding:10px;border-radius:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center}.task button{background:#FFD700;border:none;padding:8px 12px;border-radius:8px;font-weight:bold}.live{font-size:11px;color:#00ff88;text-align:center}.offerbox{background:linear-gradient(135deg,#7b2fff,#00c6ff);border-radius:16px;padding:14px;margin-top:12px;color:#fff}.vipcard{background:#222;border:1px solid #FFD700;border-radius:12px;padding:12px;margin-top:8px}.progress{height:10px;background:#333;border-radius:10px;overflow:hidden;margin-top:8px}.progress div{height:100%;background:#FFD700}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0b0f14;color:#fff;margin:6px 0}</style></head><body>
 <div id="jsError" style="display:none;background:#e53935;color:#fff;padding:10px;text-align:center;font-weight:900"></div>
 <script>
-try{if(localStorage.getItem('cfw_version')!=='v13'){localStorage.setItem('cfw_version','v13');if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}}}catch(e){}
+try{if(localStorage.getItem('cfw_version')!=='v15'){localStorage.setItem('cfw_version','v15');if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}}}catch(e){}
 var MAX_PAYOUT_RATIO=0.30;var OFFERWALL_REWARD_RATE=0.5;
 function checkProfitRule(payout,totalRevenue){if(!totalRevenue)return true;return (payout/totalRevenue)<MAX_PAYOUT_RATIO;}
 function getProfitStats(){try{return JSON.parse(localStorage.getItem('cfw_profit_stats')||'{"ads":0,"offerwallCoins":0,"payoutCoins":0}');}catch(e){return {ads:0,offerwallCoins:0,payoutCoins:0};}}
@@ -31,7 +31,7 @@ m2.style.display='flex';var t=5;var el=document.getElementById('browserAdTimer')
 }catch(e){finish();}
 }
 window.showInterstitialAd=function(){ return window.playCashFreeAd(); };
-// === v13: QUIZ ADS = GIGA PUB (OnClickA only for WATCH ADS button) ===
+// === v15: QUIZ ADS = GIGA PUB (OnClickA only for WATCH ADS / DAILY / DOWNLOAD) ===
 window.playGigaQuizAd=function(){
   return new Promise(function(res){
     var done=false;
@@ -48,7 +48,7 @@ window.playGigaQuizAd=function(){
     setTimeout(finish, 15000);
   });
 };
-// === GIGA OFFERWALL - FIXED v13 - 50% ONLY ON SERVER ===
+// === GIGA OFFERWALL - FIXED v15 - 50% ONLY ON SERVER ===
 var GIGA_PROJECT='9564';
 var gigaOfferWallSDK=null;
 function getCFWUserId(){try{if(typeof user_id!=='undefined' && user_id) return user_id;}catch(e){} return localStorage.getItem('cashfreeworld_id')||'guest';}
@@ -109,7 +109,7 @@ async function openOfferWall(){
   openOfferModal();
   alert('Offers loading... Tap OPEN OFFERS again in 3 seconds. If it still fails, turn OFF AdBlock for wall.giga.pub.');
 }
-// v13 DOWNLOAD FIX: Ad FIRST, then Playstore. If already claimed, still Ad + Playstore, NO reward.
+// v15 DOWNLOAD: Ad FIRST, then Playstore. If already claimed, still Ad + Playstore, NO reward.
 async function doDownload(id,link,reward){
   var key='cfw_dl_'+getCFWUserId()+'_'+id;
   var already = localStorage.getItem(key)==='done';
@@ -177,7 +177,32 @@ function seeded(n){var x=n*9301+49297;x=x%233280;return x/233280;}
 function makeQ(i){var r=seeded(i*7+13);var hard=r<0.8;var shift=i%4;var q,opts,c;if(!hard){var easy=[{q:'What is 2 + 3?',a:['4','5','6','7'],c:1},{q:'Capital of South Africa?',a:['Cape Town','Pretoria','Durban','Joburg'],c:1},{q:'Which province is Mbombela in?',a:['Limpopo','Mpumalanga','Gauteng','KZN'],c:1}];var b=easy[i%easy.length];q=b.q;opts=[].concat(b.a);c=b.c;}else{var type=i%5;if(type===0){var a=12+Math.floor(seeded(i)*70);var b2=13+Math.floor(seeded(i+99)*70);var ans=a*b2;q='What is '+a+' x '+b2+'?';opts=[ans,ans+10,ans-10,ans+100];c=0;}else if(type===1){var b22=7+Math.floor(seeded(i+5)*12);var ans2=23+Math.floor(seeded(i+11)*60);var n=b22*ans2+Math.floor(seeded(i+21)*b22);q='What is '+n+' / '+b22+'?';opts=[ans2,ans2+1,ans2-1,ans2+5];c=0;}else if(type===2){var n2=120+Math.floor(seeded(i+31)*400);var p=[25,40,60,75][i%4];var ans3=Math.round(n2*p/100);q='What is '+p+'% of '+n2+'?';opts=[ans3,ans3+5,ans3-5,ans3+20];c=0;}else if(type===3){var hg=[{q:'Capital of Australia?',a:['Sydney','Canberra','Melbourne','Perth'],c:1},{q:'Chemical symbol for Gold?',a:['Ag','Fe','Au','Pb'],c:2},{q:'Largest desert?',a:['Sahara','Gobi','Antarctic','Kalahari'],c:2},{q:'Square root of 144?',a:['11','12','13','14'],c:1}];var bb=hg[i%hg.length];q=bb.q;opts=[].concat(bb.a);c=bb.c;}else{var s=5+Math.floor(seeded(i+41)*20);var d=3+Math.floor(seeded(i+51)*7);var seq=[s,s+d,s+d*2,s+d*3];var ans4=s+d*4;q='Next: '+seq.join(', ')+', ?';opts=[ans4,ans4+d,ans4-d,ans4+1];c=0;}}for(var k=0;k<shift;k++){opts.push(opts.shift());}var ci=(c-shift+4)%4;return{q:'Q'+((i%10000)+1)+': '+q,opts:opts,correct:ci};}
 async function startQuizAuto(){if(playing)return;document.getElementById('startBtn').innerText='Loading Giga Offer...';await window.playGigaQuizAd();playing=true;qInRound=0;roundNum++;roundCorrect=0;roundWrong=0;document.getElementById('roundEnd').classList.add('hidden');document.getElementById('quizArea').classList.remove('hidden');document.getElementById('startBtn').innerText='PLAYING...';showQuestionAuto();}
 function showQuestionAuto(){if(qInRound>=5){endRound();return;}timerPaused=false;currentQ=makeQ(qIndex);document.getElementById('roundLabel').innerText='Round '+roundNum+' - Q '+(qInRound+1)+'/5';document.getElementById('qText').innerText=currentQ.q;var d=document.getElementById('opts');d.innerHTML='';document.getElementById('feedback').innerHTML='';currentQ.opts.forEach(function(o,idx){var b=document.createElement('button');b.className='opt';b.innerText=o;b.onclick=function(){answerAuto(idx,b);};d.appendChild(b);});timeLeft=15;document.getElementById('timerLabel').innerText='⏱️ 15s';clearInterval(timer);timer=setInterval(function(){if(timerPaused)return;timeLeft--;document.getElementById('timerLabel').innerText='⏱️ '+timeLeft+'s';if(timeLeft<=0){clearInterval(timer);timeoutAnswer();}},1000);updateUI();}
-function answerAuto(idx,btn){clearInterval(timer);var all=document.querySelectorAll('.opt');for(var i=0;i<all.length;i++)all[i].onclick=null;if(idx===currentQ.correct){coins+=1;correct++;roundCorrect++;document.getElementById('feedback').innerHTML='CORRECT! +1';btn.classList.add('correct');}else{wrong++;roundWrong++;document.getElementById('feedback').innerHTML='WRONG! +0 - Correct: '+currentQ.opts[currentQ.correct];btn.classList.add('wrong');}qIndex=(qIndex+1)%10000;saveLocal();setTimeout(function(){showAdAuto();},800);}
+// v15 FIX: Quiz coins save to server + Supabase, not just localStorage
+async function saveQuizToServer(add){
+  try{
+    var r=await fetch('/api/quiz-earn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,coins:add})});
+    var d=await r.json();
+    if(d.success){ coins=d.coins; updateUI(); return; }
+  }catch(e){}
+  saveLocal();
+}
+function answerAuto(idx,btn){
+  clearInterval(timer);
+  var all=document.querySelectorAll('.opt');
+  for(var i=0;i<all.length;i++) all[i].onclick=null;
+  if(idx===currentQ.correct){
+    coins+=1; correct++; roundCorrect++;
+    document.getElementById('feedback').innerHTML='CORRECT! +1';
+    btn.classList.add('correct');
+    saveQuizToServer(1);
+  }else{
+    wrong++; roundWrong++;
+    document.getElementById('feedback').innerHTML='WRONG! +0 - Correct: '+currentQ.opts[currentQ.correct];
+    btn.classList.add('wrong');
+  }
+  qIndex=(qIndex+1)%10000; saveLocal();
+  setTimeout(function(){showAdAuto();},800);
+}
 function timeoutAnswer(){var all=document.querySelectorAll('.opt');for(var i=0;i<all.length;i++)all[i].onclick=null;wrong++;roundWrong++;document.getElementById('feedback').innerHTML='TIME OUT! +0 - Correct: '+currentQ.opts[currentQ.correct];qIndex=(qIndex+1)%10000;saveLocal();setTimeout(function(){showAdAuto();},800);}
 function endRound(){playing=false;timerPaused=false;clearInterval(timer);document.getElementById('quizArea').classList.add('hidden');document.getElementById('roundEnd').classList.remove('hidden');document.getElementById('roundResult').innerText='Round '+roundNum+' Done! Correct: '+roundCorrect+' - Coins: '+coins;document.getElementById('startBtn').innerText='🧠 START QUIZ - PRESS ONCE';saveLocal();}
 var betweenTimer=null;
@@ -185,7 +210,20 @@ function showAdAuto(){timerPaused=true;clearInterval(timer);document.getElementB
 function closeAdAndNext(){clearTimeout(betweenTimer);timerPaused=false;qInRound++;saveLocal();if(qInRound>=5)endRound();else showQuestionAuto();}
 async function watchAd(){if(user&&(user.dailyAds||0)>=(user.dailyLimit||10)){alert('Daily limit! Buy VIP');return;}var btn=document.getElementById('watchBtn');btn.disabled=true;btn.innerText='Watching 1 Ad...';document.getElementById('adStatus').innerText='Ad 1 of 1...';await window.playCashFreeAd();addProfitStat('ads',1);setTimeout(async function(){try{var res=await fetch('/api/browser-ad',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,adCount:1,source:isTelegram?'telegram':'browser'})});var d=await res.json();if(d.success){await loadUser();document.getElementById('adStatus').innerText='SUCCESS +2 Coins!';}else document.getElementById('adStatus').innerText=d.error;}catch(e){coins+=2;saveLocal();updateUI();document.getElementById('adStatus').innerText='SUCCESS +2 Coins (offline)';}btn.disabled=false;btn.innerText='WATCH ADS';},1000);}
 async function claimDaily(){try{var r=await fetch('/api/daily',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id})});var d=await r.json();alert(d.success?'Daily +20 Coins!':d.error);loadUser();}catch(e){alert('Daily (offline)');}}
-async function claimDailyWithAd(){var b=document.getElementById('dailyBtn');if(b){b.disabled=true;b.innerText='Watching Ad 1 of 2...';}await window.playCashFreeAd();addProfitStat('ads',1);if(b) b.innerText='Watching Ad 2 of 2...';await window.playCashFreeAd();addProfitStat('ads',1);await claimDaily();if(b){b.disabled=false;b.innerText='CLAIM DAILY +20 Coins (2 Ads)';}}
+// v15 FIX: Daily must count BOTH ads on server, not just show them
+async function claimDailyWithAd(){
+  var b=document.getElementById('dailyBtn');
+  if(b){ b.disabled=true; b.innerText='Watching Ad 1 of 2...'; }
+  await window.playCashFreeAd(); addProfitStat('ads',1);
+  try{ await fetch('/api/browser-ad',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,adCount:1,source:'daily-1'})}); }catch(e){}
+  await loadUser();
+  if(b) b.innerText='Watching Ad 2 of 2...';
+  await window.playCashFreeAd(); addProfitStat('ads',1);
+  try{ await fetch('/api/browser-ad',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,adCount:1,source:'daily-2'})}); }catch(e){}
+  await loadUser();
+  await claimDaily();
+  if(b){ b.disabled=false; b.innerText='CLAIM DAILY +20 Coins (2 Ads)'; }
+}
 async function loadLeaderboard(){try{var rows=null;try{var ctrl=new AbortController();setTimeout(function(){try{ctrl.abort();}catch(e){}},2000);var r=await fetch('/api/leaderboard?user_id='+encodeURIComponent(user_id),{signal:ctrl.signal});var d=await r.json();if(Array.isArray(d)&&d.length)rows=d;else if(d&&Array.isArray(d.leaderboard)&&d.leaderboard.length)rows=d.leaderboard;}catch(e){}if(!rows){saveToLeaderboard();try{rows=JSON.parse(localStorage.getItem('cfw_leaderboard')||'[]');}catch(e){rows=[];}}rows.sort(function(a,b){return (b.coins||b.points||0)-(a.coins||a.points||0);});var top=rows.slice(0,10);var html='';if(!top.length){html='<p class="small">No players yet - Be first!</p>';}else{html=top.map(function(rr,idx){var c=rr.coins||rr.points||0;var nm=rr.name||rr.first_name||('Player '+(rr.id||'').toString().slice(-4));var isMe=rr.id===user_id||nm==='You';return '<div class="task"><span>'+(idx+1)+'. '+(isMe?(getDisplayName()||'You')+' 👈':nm)+(idx===0?' 👑 TOP 1 - 100 Coins':'')+'</span><b>'+c+' Coins</b></div>';}).join('');}var el=document.getElementById('leaderboardList');if(el)el.innerHTML=html;var myIdx=-1;for(var i=0;i<rows.length;i++){if(rows[i].id===user_id){myIdx=i;break;}}var myEl=document.getElementById('myRank');if(myEl){if(myIdx>=0){myEl.innerText='Your Position: #'+(myIdx+1)+' — '+(getDisplayName()||'You')+': '+coins+' Coins'+(myIdx===0?' 👑 YOU ARE TOP 1 - 100 Coins':'');}else{myEl.innerText='Your Position: Not ranked yet — '+(getDisplayName()||'You')+': '+coins+' Coins — Earn more to enter TOP 10';}}}catch(e){var el2=document.getElementById('leaderboardList');if(el2)el2.innerHTML='<p class="small">Leaderboard offline</p>';}}
 async function convertCoins(){try{var r=await fetch('/api/convert',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id})});var d=await r.json();alert(d.success?'SUCCESS +'+(userRegion==='USA'?'$':'R')+d.converted:d.error);loadUser();}catch(e){alert('Convert needs server');}}
 async function requestTopup(){var proof=document.getElementById('proofInput').value.trim();if(!proof){alert('Paste EFT ref / Tx Hash');return;}var pkg=document.getElementById('topupPkg').value;var method=document.getElementById('topupMethod').value;var r=await fetch('/api/verify-topup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:method,txHash:proof,packageId:pkg})});var v=await r.json();if(!v.valid){alert('Topup Failed:\n'+v.error+'\n\nAdmin NOT notified.');return;}var r2=await fetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,action:'topup_request',packageId:pkg,proof:proof,verified:v})});var d=await r2.json();alert('Verified!\n'+v.details+'\n\n'+d.msg);}
@@ -202,6 +240,6 @@ setInterval(function(){var n=liveNames[Math.floor(Math.random()*liveNames.length
 var deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;var b=document.getElementById('pwaBanner');if(b)b.style.display='block';});
 document.getElementById('pwaInstallBtn').addEventListener('click',async function(){if(!deferredPrompt){alert('To Install: Browser Menu > Add to Home Screen');return;}deferredPrompt.prompt();var r=await deferredPrompt.userChoice;if(r.outcome==='accepted'){document.getElementById('pwaBanner').style.display='none';}deferredPrompt=null;});
-if('serviceWorker' in navigator){window.addEventListener('load',function(){if(localStorage.getItem('cfw_version')==='v13'){navigator.serviceWorker.register('/sw.js').then(function(reg){console.log('PWA SW OK v13');}).catch(function(e){console.log('PWA SW fail',e);});}});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){if(localStorage.getItem('cfw_version')==='v15'){navigator.serviceWorker.register('/sw.js').then(function(reg){console.log('PWA SW OK v15');}).catch(function(e){console.log('PWA SW fail',e);});}});}
 </script>
 </body></html>
