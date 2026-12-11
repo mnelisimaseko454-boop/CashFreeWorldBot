@@ -3,7 +3,7 @@
 <style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b0f14;color:#fff;padding-bottom:120px}.top{padding:6px 14px 4px;text-align:center;background:linear-gradient(135deg,#0b3d91,#00a651);position:sticky;top:0;z-index:10}.top h1{margin:0;font-size:20px;line-height:1.1}.top p{margin:2px 0;font-size:13px}.top #userLine{font-size:11px}.top #liveFeed{font-size:10px}.card{background:#161d27;border-radius:16px;margin:12px;padding:14px}.bigbtn{width:100%;padding:14px;border:0;border-radius:12px;background:#FFD700;color:#000;font-weight:900;font-size:16px;cursor:pointer;margin:6px 0}.btn2{background:#00a651;color:#fff}.btn3{background:#ff5722;color:#fff}.btn4{background:#2196f3;color:#fff}.btnP{background:#9c27b0;color:#fff}.w{background:#0b0f14;border-radius:12px;padding:14px;text-align:center}.w b{font-size:32px;color:#FFD700}.small{font-size:12px;color:#aaa;line-height:1.5}.hidden{display:none}.tabs{display:flex;gap:6px;margin:8px 12px;flex-wrap:wrap;position:sticky;top:68px;background:#0b0f14;padding:6px 0;z-index:9}.tab{flex:1;min-width:68px;padding:10px;border:0;border-radius:12px;background:#222;color:#fff;font-weight:900;cursor:pointer;font-size:12px}.tab.active{background:#FFD700;color:#000}.q{font-size:18px;font-weight:800;margin:12px 0}.opt{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#222;color:#fff;text-align:left;cursor:pointer}.opt.correct{background:#00a651}.opt.wrong{background:#e53935}.task{background:#222;padding:10px;border-radius:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center}.task button{background:#FFD700;border:none;padding:8px 12px;border-radius:8px;font-weight:bold}.live{font-size:11px;color:#00ff88;text-align:center}.offerbox{background:linear-gradient(135deg,#7b2fff,#00c6ff);border-radius:16px;padding:14px;margin-top:12px;color:#fff}.vipcard{background:#222;border:1px solid #FFD700;border-radius:12px;padding:12px;margin-top:8px}.progress{height:10px;background:#333;border-radius:10px;overflow:hidden;margin-top:8px}.progress div{height:100%;background:#FFD700}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0b0f14;color:#fff;margin:6px 0}</style></head><body>
 <div id="jsError" style="display:none;background:#e53935;color:#fff;padding:10px;text-align:center;font-weight:900"></div>
 <script>
-try{if(localStorage.getItem('cfw_version')!=='v11'){localStorage.setItem('cfw_version','v11');if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}}}catch(e){}
+try{if(localStorage.getItem('cfw_version')!=='v12'){localStorage.setItem('cfw_version','v12');if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}}}catch(e){}
 var MAX_PAYOUT_RATIO=0.30;var OFFERWALL_REWARD_RATE=0.5;
 function checkProfitRule(payout,totalRevenue){if(!totalRevenue)return true;return (payout/totalRevenue)<MAX_PAYOUT_RATIO;}
 function getProfitStats(){try{return JSON.parse(localStorage.getItem('cfw_profit_stats')||'{"ads":0,"offerwallCoins":0,"payoutCoins":0}');}catch(e){return {ads:0,offerwallCoins:0,payoutCoins:0};}}
@@ -31,16 +31,22 @@ m2.style.display='flex';var t=5;var el=document.getElementById('browserAdTimer')
 }catch(e){finish();}
 }
 window.showInterstitialAd=function(){ return window.playCashFreeAd(); };
-var GIGA_PROJECT='9564';var gigaOfferWallSDK=null;var gigaLoading=false;
+// === GIGA OFFERWALL - FIXED v12 - 50% ONLY ON SERVER ===
+var GIGA_PROJECT='9564';
+var gigaOfferWallSDK=null;
+function getCFWUserId(){try{if(typeof user_id!=='undefined' && user_id) return user_id;}catch(e){} return localStorage.getItem('cashfreeworld_id')||'guest';}
 async function initGigaSDK(){
   if(window.gigaOfferWallSDK) return window.gigaOfferWallSDK;
   if(!window.loadOfferWallSDK) return null;
   try{
-    var uid=(typeof user_id!=='undefined' && user_id) ? user_id : (localStorage.getItem('cashfreeworld_id')||'guest');
-    var sdk=null;
-    try{ sdk=await window.loadOfferWallSDK({projectId:GIGA_PROJECT,userId:uid}); }catch(e1){ sdk=await window.loadOfferWallSDK({projectId:GIGA_PROJECT}); }
+    var uid=getCFWUserId();
+    var sdk=await window.loadOfferWallSDK({projectId:GIGA_PROJECT, userId:uid});
     window.gigaOfferWallSDK=sdk; gigaOfferWallSDK=sdk;
-    try{ sdk.on('rewardClaim',async function(data){ await creditUserReward(data.userId||uid,data.amount); try{await sdk.confirmReward(data.rewardId,data.hash);}catch(e){} }); }catch(e){}
+    sdk.on('rewardClaim', async function(data){
+      console.log('Giga rewardClaim:', data);
+      await creditUserReward(data.userId||uid, data.amount, data.rewardId, data.hash);
+      try{ await sdk.confirmReward(data.rewardId, data.hash); }catch(e){}
+    });
     return sdk;
   }catch(e){ console.log('Giga init fail',e); return null; }
 }
@@ -48,8 +54,24 @@ async function initGigaSDK(){
 setTimeout(function(){ if(!window.gigaOfferWallSDK) initGigaSDK(); },3000);
 window.showGigaMain=function(){return new Promise(function(res){var d=false;var f=function(o){if(!d){d=true;res(o);}};try{if(window.showGiga){window.showGiga("main").then(function(){f(true);}).catch(function(){f(false);});setTimeout(function(){f(true);},30000);}else{if(typeof openOfferWall==='function')openOfferWall();f(false);}}catch(e){f(false);}});};
 window.onGigaMainReward=async function(){try{await checkPendingRewards();}catch(e){}try{await loadUser();}catch(e){}};
-async function creditUserReward(uid,amt){var lowered=Math.floor(amt*OFFERWALL_REWARD_RATE);try{var r=await fetch('/api/offerwall-credit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,amount:lowered,source:'giga-9564',originalAmount:amt,rewardRate:OFFERWALL_REWARD_RATE})});var d=await r.json();if(d.success){addProfitStat('offerwallCoins',lowered);await loadUser();alert('Offerwall +'+lowered+' Coins!');return;}}catch(e){}coins+=lowered;addProfitStat('offerwallCoins',lowered);saveLocal();updateUI();alert('+'+lowered+' Coins!');}
-function offerwallUrl(){return 'https://wall.giga.pub/?projectId='+GIGA_PROJECT+'&userId='+encodeURIComponent(user_id)+'&sub1='+encodeURIComponent(user_id);}
+// 50% RULE: Frontend sends RAW amount, server does Math.floor(raw*0.5). NEVER halve here.
+async function creditUserReward(uid, amt, rewardId, hash){
+  var raw=Math.floor(parseFloat(amt)||0);
+  if(raw<=0) return;
+  if(rewardId && sessionStorage.getItem('cfw_ow_'+rewardId)) return;
+  try{
+    var r=await fetch('/api/offerwall-credit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:getCFWUserId(), amount:raw, source:'giga-9564', rewardId:rewardId||'', hash:hash||''})});
+    var d=await r.json();
+    if(d.success){
+      if(rewardId) sessionStorage.setItem('cfw_ow_'+rewardId,'1');
+      if(!d.duplicate){ addProfitStat('offerwallCoins', d.coinsAdded||0); await loadUser(); alert('Offerwall +'+d.coinsAdded+' Coins! (50% of '+raw+')'); }
+      return d;
+    }
+  }catch(e){}
+  var lowered=Math.floor(raw*0.5);
+  coins+=lowered; addProfitStat('offerwallCoins',lowered); saveLocal(); updateUI(); alert('+'+lowered+' Coins! (50%)');
+}
+function offerwallUrl(){return 'https://wall.giga.pub/?projectId='+GIGA_PROJECT+'&userId='+encodeURIComponent(getCFWUserId())+'&sub1='+encodeURIComponent(getCFWUserId());}
 function openOfferModal(){var m=document.getElementById('offerModal');var f=document.getElementById('offerFrame');if(m)m.style.display='flex';if(f){f.src='about:blank';f.style.display='none';}var msg=document.getElementById('offerFrameMsg');if(!msg){msg=document.createElement('div');msg.id='offerFrameMsg';msg.style.cssText='padding:20px;text-align:center';msg.innerHTML='<h3>🎁 Offers opening...</h3><p class="small">Complete 1 offer, then come back here and tap CLAIM below.</p><button onclick="openOfferWall()" style="background:#FFD700;color:#000;border:none;padding:12px;border-radius:10px;font-weight:900;width:100%">RE-OPEN OFFERS</button>';var modal=document.getElementById('offerModal');if(modal)modal.appendChild(msg);}}
 function closeOfferModal(){var m=document.getElementById('offerModal');var f=document.getElementById('offerFrame');if(m)m.style.display='none';if(f){f.src='';f.style.display='block';}try{loadUser();}catch(e){}}
 async function openOfferWall(){
@@ -70,8 +92,30 @@ async function openOfferWall(){
   openOfferModal();
   alert('Offers loading... Tap OPEN OFFERS again in 3 seconds. If it still fails, turn OFF AdBlock for wall.giga.pub.');
 }
-async function doDownload(id,link,reward){try{if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openLink)window.Telegram.WebApp.openLink(link);else window.open(link,'_blank');}catch(e){window.open(link,'_blank');}var key='cfw_dl_'+user_id+'_'+id;if(localStorage.getItem(key)==='done'){alert('Already claimed for this download!');return;}var ds=document.getElementById('downloadStatus');if(ds)ds.innerText='Installed? Now watch 1 ad to claim +'+reward+' Coins...';await window.playCashFreeAd();addProfitStat('ads',1);try{var r2=await fetch('/api/offerwall-credit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,amount:reward,source:'download-'+id})});var d2=await r2.json();if(d2.success){localStorage.setItem(key,'done');await loadUser();alert('Download +'+d2.coinsAdded+' Coins!');return;}}catch(e){}coins+=Math.floor(reward*0.5);localStorage.setItem(key,'done');saveLocal();updateUI();if(ds)ds.innerText='Claimed +'+Math.floor(reward*0.5)+' Coins!';}
-async function checkPendingRewards(){try{if(window.gigaOfferWallSDK){var p=await window.gigaOfferWallSDK.pending();if(p&&p.length){for(var r of p){await creditUserReward(r.userId,r.amount);await window.gigaOfferWallSDK.confirmReward(r.rewardId,r.hash);}alert('Claimed '+p.length);loadUser();return;}}}catch(e){}alert('No pending yet. Complete 1 offer, then tap again.');}
+async function doDownload(id,link,reward){
+  try{if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openLink)window.Telegram.WebApp.openLink(link);else window.open(link,'_blank');}catch(e){window.open(link,'_blank');}
+  var key='cfw_dl_'+getCFWUserId()+'_'+id;
+  if(localStorage.getItem(key)==='done'){alert('Already claimed for this download!');return;}
+  var ds=document.getElementById('downloadStatus');
+  if(ds)ds.innerText='Installed? Now watch 1 ad to claim 50%...';
+  await window.playCashFreeAd(); addProfitStat('ads',1);
+  try{
+    var r2=await fetch('/api/offerwall-credit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:getCFWUserId(),amount:reward,source:'download-'+id, rewardId:'dl_'+id})});
+    var d2=await r2.json();
+    if(d2.success){localStorage.setItem(key,'done');await loadUser();alert('Download +'+d2.coinsAdded+' Coins! (50% of '+reward+')');return;}
+  }catch(e){}
+  var fb=Math.floor(reward*0.5); coins+=fb; localStorage.setItem(key,'done'); saveLocal(); updateUI(); if(ds)ds.innerText='Claimed +'+fb+' Coins! (50%)';
+}
+async function checkPendingRewards(){
+  try{
+    if(window.gigaOfferWallSDK){
+      var p=await window.gigaOfferWallSDK.pending();
+      if(p&&p.length){ for(var r of p){ await creditUserReward(r.userId, r.amount, r.rewardId, r.hash); try{ await window.gigaOfferWallSDK.confirmReward(r.rewardId, r.hash); }catch(e){} } alert('Claimed '+p.length+' rewards (50% each)'); loadUser(); return; }
+    }
+  }catch(e){}
+  alert('No pending yet. Complete 1 offer, then tap again.');
+}
+document.addEventListener('DOMContentLoaded', function(){ var rb=document.getElementById('rewards-button'); if(rb) rb.addEventListener('click', openOfferWall); });
 </script>
 <div class="top"><h1>CashFreeWorld</h1><p>Freecash - Quiz - Watch - Offerwall</p><div class="small" id="userLine">Loading...</div><div class="live" id="liveFeed">LIVE: Thabo just won 850 Coins in Quiz</div></div>
 <div id="pwaBanner" style="display:none;background:#FFD700;color:#000;text-align:center;padding:10px;font-weight:900;font-size:14px">📲 INSTALL APP - Tap to Add to Home Screen <button id="pwaInstallBtn" style="background:#000;color:#FFD700;border:none;padding:8px 14px;border-radius:8px;font-weight:900;margin-left:6px">INSTALL</button> <button onclick="document.getElementById('pwaBanner').style.display='none'" style="background:transparent;border:none;font-weight:900">✕</button></div>
@@ -82,8 +126,8 @@ async function checkPendingRewards(){try{if(window.gigaOfferWallSDK){var p=await
 <div id="tab-home"><div class="card"><div class="w">BALANCE<br><b id="winBal">0</b> Coins<br></div><div style="margin-top:10px;background:#222;padding:10px;border-radius:10px"><b id="dailyLabel">Ads Today: 0 / 10</b><div class="progress"><div id="dailyBar" style="width:0%"></div></div></div><p id="adStatus" style="text-align:center;color:#0f0"></p><button class="bigbtn btn2" id="watchBtn" onclick="watchAd()">WATCH ADS</button><button class="bigbtn" id="dailyBtn" onclick="claimDailyWithAd()" style="background:#FFD700">CLAIM DAILY +20 Coins</button></div><div class="card"><h3>🏆 TOP 10 - Leaderboard</h3><p class="small">Top 1 at end of week gets 100 Coins</p><div id="leaderboardList">Loading...</div><div id="myRank" style="background:#0b0f14;border:1px solid #FFD700;border-radius:10px;padding:10px;margin-top:10px;text-align:center;font-weight:900"></div></div><div class="card"><h3>How It Works</h3><p class="small">1. Offers / Ads / Quiz - Coins<br>2. 1000 Coins = Auto currency from IP<br>3. Minimum withdrawal - R100<br>4. Convert - Cash - Withdraw<br>5. Invite = 10% forever<br>6. 18+ - Play Responsibly</p></div></div>
 <div id="tab-quiz" class="hidden"><div class="card"><button class="bigbtn" id="startBtn" onclick="startQuizAuto()">🧠 START QUIZ - PRESS ONCE</button><p style="color:#aaa;font-size:13px">Watch 1 ad to start EACH round. Timer is PAUSED during ad.</p><p style="color:#aaa;font-size:13px">Timer is PAUSED during this ad. Next question starts with fresh 15 sec.</p><div id="quizArea" class="hidden"><div style="display:flex;justify-content:space-between"><span id="roundLabel">Round 1</span><span id="timerLabel" style="color:#FFD700;font-weight:900">⏱️ 15s</span></div><div class="q" id="qText"></div><div id="opts"></div><div id="feedback"></div><div class="small" id="progressLabel"></div></div><div id="roundEnd" class="hidden"><h3 id="roundResult"></h3><p class="small">Press START QUIZ above for next round 👆</p></div></div></div>
 <div id="tab-offerwall" class="hidden">
-<div class="offerbox"><b>OFFERWALL</b><button onclick="openOfferWall()" style="background:#FFD700;color:#000;border:none;padding:12px;border-radius:10px;font-weight:900;width:100%;margin-top:8px">OPEN OFFERS</button></div>
-<div class="card"><h3>📥 DOWNLOAD & EARN</h3><p class="small">1. Tap Download - Install app<br>2. Come back - Watch 1 Ad<br>3. Tap Claim - Get Coins</p><div id="downloadList"><div class="task"><span>Download Telegram App<br><small>+15 Coins</small></span><button onclick="doDownload('telegram','https://play.google.com/store/apps/details?id=org.telegram.messenger',15)">Download</button></div><div class="task"><span>Download WhatsApp<br><small>+15 Coins</small></span><button onclick="doDownload('whatsapp','https://play.google.com/store/apps/details?id=com.whatsapp',15)">Download</button></div><div class="task"><span>Download TikTok<br><small>+20 Coins</small></span><button onclick="doDownload('tiktok','https://play.google.com/store/apps/details?id=com.zhiliaoapp.musically',20)">Download</button></div></div><p class="small" id="downloadStatus" style="text-align:center;color:#0f0"></p></div>
+<div class="offerbox"><b>OFFERWALL - You get 50%</b><button id="rewards-button" onclick="openOfferWall()" style="background:#FFD700;color:#000;border:none;padding:12px;border-radius:10px;font-weight:900;width:100%;margin-top:8px">OPEN OFFERS</button><p class="small" style="color:#fff">Example: Offer 100 Coins = You get 50 Coins</p></div>
+<div class="card"><h3>📥 DOWNLOAD & EARN (50%)</h3><p class="small">1. Tap Download - Install app<br>2. Come back - Watch 1 Ad<br>3. Tap Claim - Get 50% Coins</p><div id="downloadList"><div class="task"><span>Download Telegram App<br><small>Offer 15 = You get 7 Coins</small></span><button onclick="doDownload('telegram','https://play.google.com/store/apps/details?id=org.telegram.messenger',15)">Download</button></div><div class="task"><span>Download WhatsApp<br><small>Offer 15 = You get 7 Coins</small></span><button onclick="doDownload('whatsapp','https://play.google.com/store/apps/details?id=com.whatsapp',15)">Download</button></div><div class="task"><span>Download TikTok<br><small>Offer 20 = You get 10 Coins</small></span><button onclick="doDownload('tiktok','https://play.google.com/store/apps/details?id=com.zhiliaoapp.musically',20)">Download</button></div></div><p class="small" id="downloadStatus" style="text-align:center;color:#0f0"></p></div>
 <div class="card"><h3>Tasks</h3><div id="tasksList">Loading...</div></div><div class="card"><h3>Referral</h3><button class="bigbtn btnP" onclick="copyReferral()">COPY MY REFERRAL LINK - Earn 10% Forever</button><p class="small" id="refLink" style="text-align:center;word-break:break-all"></p></div></div>
 <div id="tab-withdraw" class="hidden"><div class="card"><h3>WITHDRAW - Capitec / Gram / Tron / USDT</h3><p class="small" id="withdrawInfo">Minimum withdrawal - R100</p><select id="withdrawMethod"><option>Capitec / Bank</option><option>Gram - Walt (TON)</option><option>Tron - TRC20</option><option>Tether USDT - TRC20</option></select><input id="walletInput" placeholder="Capitec / Gram UQ... / Tron T... / USDT T..."><p class="small" style="color:#FFD700">We pay from: Gram UQDX...KHr / Tron TKDF...NSQ<br>Your wallet is verified before sending to admin.</p><button class="bigbtn btn2" onclick="convertCoins()">Convert to Cash</button><button class="bigbtn btn3" onclick="requestWithdraw()">REQUEST WITHDRAWAL</button><p id="withdrawStatus" style="color:#0f0"></p></div><div class="card"><h3>Topup - Capitec 1893275807 / Gram / Tron / USDT</h3><select id="topupPkg"></select><select id="topupMethod"><option>Capitec / Bank</option><option>Gram - Walt (TON)</option><option>Tron - TRC20</option><option>Tether USDT - TRC20</option></select><input id="proofInput" placeholder="Paste EFT ref / Tx Hash"><button class="bigbtn" onclick="requestTopup()">SEND TOPUP REQUEST (Amount Verified)</button><p class="small">Topup amount verified. Underpaid = auto-reject.</p></div></div>
 <div id="tab-vip" class="hidden"><div class="card"><h3>VIP - 20 Levels - Capitec / Gram / Tron / USDT / Stars</h3><div style="background:#000;padding:12px;border-radius:10px" class="small">Capitec: 1893275807<br>Gram:<br><span style="color:#FFD700;word-break:break-all">UQDXI0fdp9uzSmWQoLf5CkhCqUfBj_clS25eHM5WOyxAxKHr</span><br><button onclick="navigator.clipboard.writeText('UQDXI0fdp9uzSmWQoLf5CkhCqUfBj_clS25eHM5WOyxAxKHr');alert('Gram Copied!')" style="background:#222;color:#fff;border:1px solid #fff;padding:6px;border-radius:6px;margin:4px 0">Copy Gram</button><br>Tron / USDT:<br><span style="color:#FFD700;word-break:break-all">TKDFHbQujk9dRiRbAUm6UzmPAWSo5USNSQ</span><br><button onclick="navigator.clipboard.writeText('TKDFHbQujk9dRiRbAUm6UzmPAWSo5USNSQ');alert('Tron/USDT Copied!')" style="background:#222;color:#fff;border:1px solid #fff;padding:6px;border-radius:6px;margin:4px 0">Copy Tron/USDT</button><br><span style="color:#ff9800">Only TON to Gram, only Tron to Tron/USDT.</span></div><button class="bigbtn" id="vipTrialBtn" onclick="buyVipTrial()" style="background:#ff9800">TRY VIP 1 DAY - 20 Coins</button><p class="small">Trial: +10 Ads for 24h.</p><label class="small">Choose VIP Level</label><select id="vipLevelSelect"></select><label class="small">Pay With</label><select id="vipPayMethod"><option>Capitec / Bank</option><option>Gram - Walt (TON)</option><option>Tron - TRC20</option><option>Tether USDT - TRC20</option><option>Coins (In-App)</option></select><input id="vipProofInput" placeholder="Paste EFT ref / Tx Hash"><button class="bigbtn btn2" onclick="requestVipUpgrade()">REQUEST VIP UPGRADE (Verified)</button><p id="vipStatus" style="color:#0f0"></p><div id="vipPlansList">Loading...</div></div></div>
@@ -134,10 +178,10 @@ async function loadTasks(){try{var r=await fetch('/api/tasks?user_id='+encodeURI
 async function claimTask(id){try{var r=await fetch('/api/complete-task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,taskId:id})});var d=await r.json();alert(d.success?d.msg:d.error);loadUser();loadTasks();}catch(e){alert('Needs server');}}
 var liveNames=['Thabo','Naledi','Sipho','Zanele','Kgosi','Ayesha','Lerato','Bongani','Mpho','Tebogo'];
 setInterval(function(){var n=liveNames[Math.floor(Math.random()*liveNames.length)];var games=['Quiz','Watch','Offerwall'];var g=games[Math.floor(Math.random()*games.length)];var amt=50+Math.floor(Math.random()*2000);document.getElementById('liveFeed').innerText='LIVE: '+n+' just won '+amt+' Coins in '+g;},8000);
-(async function(){askNameIfNeeded();await tryLinkAccounts();detectRegionByIP();loadUser();loadLeaderboard();sendDailyProfitToAdmin();})();
+(async function(){askNameIfNeeded();await tryLinkAccounts();detectRegionByIP();loadUser();loadLeaderboard();sendDailyProfitToAdmin(); if(window.gigaOfferWallSDK==null) initGigaSDK(); })();
 var deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;var b=document.getElementById('pwaBanner');if(b)b.style.display='block';});
 document.getElementById('pwaInstallBtn').addEventListener('click',async function(){if(!deferredPrompt){alert('To Install: Browser Menu > Add to Home Screen');return;}deferredPrompt.prompt();var r=await deferredPrompt.userChoice;if(r.outcome==='accepted'){document.getElementById('pwaBanner').style.display='none';}deferredPrompt=null;});
-if('serviceWorker' in navigator){window.addEventListener('load',function(){if(localStorage.getItem('cfw_version')==='v11'){navigator.serviceWorker.register('/sw.js').then(function(reg){console.log('PWA SW OK v11');}).catch(function(e){console.log('PWA SW fail',e);});}});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){if(localStorage.getItem('cfw_version')==='v12'){navigator.serviceWorker.register('/sw.js').then(function(reg){console.log('PWA SW OK v12');}).catch(function(e){console.log('PWA SW fail',e);});}});}
 </script>
 </body></html>
