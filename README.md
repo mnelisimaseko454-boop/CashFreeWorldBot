@@ -14,7 +14,7 @@ Group: [@ShayaEarnNetwork](https://t.me/ShayaEarnNetwork)
 2. Watch Ads = +2 Coins | Quiz = +1 Coin | Offers = Big Coins
 3. Daily Claim = +20 Coins
 4. Convert 1000 Coins = R5 / $0.28
-5. Withdraw Min **R100 / $6**
+5. Withdraw Min **R100 / $10**
 
 ## 💳 Pay / Withdraw
 
