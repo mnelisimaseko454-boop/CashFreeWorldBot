@@ -29,12 +29,11 @@ function getUser(id){
   return u;
 }
 function dailyLimitFor(level){
-  // v15: L1=10, L2=20, L3=30 ... L20=200
   if(level<=1) return 10;
   return 10 + (level-1)*10;
 }
 function coinsPerTask(){ return 5; }
-function convertRate(region){ return region==='USA' ? 0.28 : 5; } // 1000 Coins = R5 / $0.28
+function convertRate(region){ return region==='USA' ? 0.28 : 5; }
 
 // --- USER ---
 app.get('/api/user/:id',(req,res)=>{
@@ -47,7 +46,7 @@ app.post('/api/set-name',(req,res)=>{
   let u=getUser(user_id); u.name=(name||'Player').slice(0,30); saveDB(); res.json({success:true});
 });
 
-// --- WATCH - v15: client already played REAL ad 6156857, server just credits ---
+// --- WATCH ---
 app.post('/api/watch',(req,res)=>{
   let {user_id, adCount, source}=req.body; if(!user_id) return res.json({success:false,error:'no user'});
   let u=getUser(user_id);
@@ -61,9 +60,7 @@ app.post('/api/watch',(req,res)=>{
 // --- DAILY ---
 app.post('/api/daily',(req,res)=>{
   let {user_id}=req.body; let u=getUser(user_id);
-  // v15: need 2 tasks done today to claim daily
   if(u.dailyAds<2) return res.json({success:false,error:'Complete 2 Tasks first to claim Daily +10'});
-  // prevent double claim same day - use flag
   if(u.lastDaily===today()) return res.json({success:false,error:'Daily already claimed today'});
   u.coins+=10; u.lastDaily=today(); u.totalEarned+=10; saveDB();
   res.json({success:true, coins:u.coins});
@@ -77,7 +74,7 @@ app.post('/api/quiz-earn',(req,res)=>{
   res.json({success:true, coins:u.coins});
 });
 
-// --- OFFERWALL CREDIT - 50% ---
+// --- OFFERWALL CREDIT ---
 app.post('/api/offerwall-credit',(req,res)=>{
   let {user_id, amount, source, rewardId}=req.body; let u=getUser(user_id);
   let raw=Math.floor(parseFloat(amount)||0); if(raw<=0) return res.json({success:false});
@@ -100,10 +97,14 @@ app.post('/api/complete-task',(req,res)=>{
   res.json({success:true, msg:'+'+t.reward_coins+' Coins!', coins:u.coins});
 });
 
-// --- LEADERBOARD ---
+// --- LEADERBOARD - FIXED: always returns top 10 + you ---
 app.get('/api/leaderboard',(req,res)=>{
-  let arr=Object.values(DB.users).sort((a,b)=>b.coins-a.coins).slice(0,10).map(u=>({name:u.name||'Player', coins:u.coins, user_id:u.id}));
-  res.json({leaderboard:arr});
+  let me = req.query.user_id ? getUser(req.query.user_id) : null;
+  if(me) saveDB();
+  let arr=Object.values(DB.users).sort((a,b)=>(b.coins||0)-(a.coins||0)).slice(0,10).map(u=>({name:u.name||'Player', coins:u.coins||0, user_id:u.id}));
+  if(arr.length===0 && me) arr=[{name:me.name||'Player', coins:me.coins||0, user_id:me.id}];
+  let myRank = me ? (Object.values(DB.users).sort((a,b)=>(b.coins||0)-(a.coins||0)).findIndex(u=>u.id===me.id)+1) : 0;
+  res.json({leaderboard:arr, myRank:myRank, myCoins:me?me.coins:0});
 });
 
 // --- CONVERT ---
@@ -116,7 +117,7 @@ app.post('/api/convert',(req,res)=>{
   res.json({success:true, converted:cash.toFixed(2), balance:u.balance});
 });
 
-// --- VERIFY WALLET / TOPUP - v15 simple, admin checks manually ---
+// --- VERIFY WALLET / TOPUP ---
 app.post('/api/verify-wallet',(req,res)=>{
   let {method,wallet}=req.body; let w=(wallet||'').trim();
   let ok=false;
@@ -138,13 +139,12 @@ app.post('/api/withdraw',(req,res)=>{
   let {user_id, method, wallet, verified}=req.body; let u=getUser(user_id);
   let min = (u.region==='USA') ? 5 : 50;
   if((u.balance||0) < min) return res.json({success:false, error:'Min R50 / $5 - Balance R'+(u.balance||0).toFixed(2)});
-  // v15: NO forced ad, just send request
   let amt=u.balance; u.balance=0; saveDB();
   console.log('[WITHDRAW]', user_id, method, wallet, amt);
   res.json({success:true, msg:'Withdraw R'+amt.toFixed(2)+' sent to Admin - '+method+' '+wallet});
 });
 
-// --- VIP - Coins ONLY, NO Stars ---
+// --- VIP - Coins ONLY ---
 const VIP_COINS=[0,100,200,350,500,750,1000,1300,1700,2100,2600,3200,3800,4500,5500,6500,8000,10000,13000,18000];
 app.post('/api/vip',(req,res)=>{
   let {user_id, action, targetLevel, payWith, payMethod, proof, packageId, verified}=req.body;
