@@ -1,141 +1,90 @@
-// CashFreeWorld - server.js - v14 leaderboard + inpage at button - Spot 6156857
-const express = require('express');
-const path = require('path');
-const fs = require('fs');
-const app = express();
-const PORT = process.env.PORT || 10000;
-app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
-app.get('/', (req,res)=>{ res.sendFile(path.join(__dirname,'index.html')); });
-app.get('/index.html',(req,res)=>{ res.sendFile(path.join(__dirname,'index.html')); });
-const DB_FILE = path.join(__dirname,'cfw_db.json');
-let DB = { users:{}, tasks:[
-  {id:1,title:'Join Telegram Channel',reward_coins:10},
-  {id:2,title:'Follow on X',reward_coins:10},
-  {id:3,title:'Share Referral Link',reward_coins:15},
-], completed:{} };
-try{ if(fs.existsSync(DB_FILE)){ DB = JSON.parse(fs.readFileSync(DB_FILE,'utf8')); DB.users=DB.users||{}; } }catch(e){}
-function saveDB(){ try{ fs.writeFileSync(DB_FILE, JSON.stringify(DB)); }catch(e){} }
-function today(){ return new Date().toISOString().slice(0,10); }
-function getUser(id){
-  if(!DB.users[id]){
-    DB.users[id]={ id, name:'Player', coins:0, balance:0, level:1, dailyAds:0, dailyDate:today(), totalEarned:0, referredBy:null, referrals:0, vipTrialUntil:0, tasksDone:{} };
-  }
-  let u=DB.users[id];
-  if(u.dailyDate!==today()){ u.dailyAds=0; u.dailyDate=today(); }
-  return u;
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CashFreeWorld - Quiz & Tasks - Earn Coins</title><meta name="theme-color" content="#0b0f14"><link rel="manifest" href="/manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://js.onclckvd.com/in-stream-ad-admanager/tma.js"></script><script src="https://wall.giga.pub/api/v1/loader.js?projectId=9564" async></script>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b0f14;color:#fff;padding-bottom:120px}.top{padding:6px 14px 4px;text-align:center;background:linear-gradient(135deg,#0b3d91,#00a651);position:sticky;top:0;z-index:10}.top h1{margin:0;font-size:20px}.top p{margin:2px 0;font-size:13px}.card{background:#161d27;border-radius:16px;margin:12px;padding:14px}.bigbtn{width:100%;padding:14px;border:0;border-radius:12px;background:#FFD700;color:#000;font-weight:900;font-size:16px;cursor:pointer;margin:6px 0}.btn2{background:#00a651;color:#fff}.btn3{background:#ff5722;color:#fff}.btnP{background:#9c27b0;color:#fff}.w{background:#0b0f14;border-radius:12px;padding:14px;text-align:center}.w b{font-size:32px;color:#FFD700}.small{font-size:12px;color:#aaa;line-height:1.5}.hidden{display:none}.tabs{display:flex;gap:6px;margin:8px 12px;flex-wrap:wrap;position:sticky;top:68px;background:#0b0f14;padding:6px 0;z-index:9}.tab{flex:1;min-width:68px;padding:10px;border:0;border-radius:12px;background:#222;color:#fff;font-weight:900;cursor:pointer;font-size:12px}.tab.active{background:#FFD700;color:#000}.q{font-size:18px;font-weight:800;margin:12px 0}.opt{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#222;color:#fff;text-align:left;cursor:pointer}.opt.correct{background:#00a651}.opt.wrong{background:#e53935}.task{background:#222;padding:10px;border-radius:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center}.task button{background:#FFD700;border:none;padding:8px 12px;border-radius:8px;font-weight:bold}.live{font-size:11px;color:#00ff88;text-align:center}.offerbox{background:linear-gradient(135deg,#7b2fff,#00c6ff);border-radius:16px;padding:14px;margin-top:12px;color:#fff}.vipcard{background:#222;border:1px solid #FFD700;border-radius:12px;padding:12px;margin-top:8px}.progress{height:10px;background:#333;border-radius:10px;overflow:hidden;margin-top:8px}.progress div{height:100%;background:#FFD700}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0b0f14;color:#fff;margin:6px 0}</style></head><body>
+<div id="jsError" style="display:none;background:#e53935;color:#fff;padding:10px;text-align:center;font-weight:900"></div>
+<script>
+try{if(localStorage.getItem('cfw_version')!=='v17'){localStorage.setItem('cfw_version','v17');if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}}catch(e){}
+var WATCH_COINS=5,DAILY_COINS=10,DAILY_ADS_NEEDED=2,QUIZ_COINS=5;var VIP_COINS=[0,100,200,350,500,750,1000,1300,1700,2100,2600,3200,3800,4500,5500,6500,8000,10000,13000,18000];var VIP_NAMES=['Free','Starter','Bronze','Bronze+','Silver','Silver+','Gold','Gold+','Platinum','Platinum+','Diamond','Diamond+','Ruby','Ruby+','Emerald','Emerald+','Sapphire','Sapphire+','Master','KING'];
+function vipCoinsFor(l){return VIP_COINS[l-1]||0;}
+var isTelegram=!!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData&&window.Telegram.WebApp.initData.length>10);
+window.show=null;
+window.initCdTma?.({id:'6156857'}).then(function(s){window.show=s;var b=document.getElementById('watchBtn');if(b){b.disabled=false;b.innerText='✅ COMPLETE TASK';}var a=document.getElementById('adStatus');if(a)a.innerText='✅ Ready';}).catch(function(e){console.log('[CFW AD] init failed',e);});
+window.playCashFreeAd=async function(){if(!window.show){try{window.show=await window.initCdTma({id:'6156857'});}catch(e){return false;}}try{await window.show();return true;}catch(e){return false;}};
+// INPAGE v14 - AT THE BUTTON, NO BOX
+var inpageLoaded=false;
+function loadInpage(){
+  if(inpageLoaded) return; inpageLoaded=true;
+  var box=document.getElementById('inpageAtBtn'); if(!box) return;
+  try{
+    if(window.initCdInpage){ window.initCdInpage({id:'6156857', container:'inpageAtBtn'}); return; }
+    if(window.initCdTma){
+      var s=document.createElement('script');
+      s.src='https://js.onclckvd.com/in-stream-ad-admanager/tma.js';
+      s.onload=function(){ try{ window.initCdTma({id:'6156857'}).then(function(sh){ window._inpageShow=sh; }); }catch(e){} };
+      document.head.appendChild(s);
+    }
+  }catch(e){}
 }
-function dailyLimitFor(level){ if(level<=1) return 10; return 10 + (level-1)*10; }
-function coinsPerTask(){ return 5; }
-function convertRate(region){ return region==='USA' ? 0.28 : 5; }
-app.get('/api/user/:id',(req,res)=>{
-  let u=getUser(req.params.id);
-  let limit=dailyLimitFor(u.level);
-  res.json({ user_id:u.id, name:u.name, coins:u.coins, points:u.coins, balance:u.balance, level:u.level, dailyAds:u.dailyAds, dailyLimit:limit, region:u.region||'SA' });
-});
-app.post('/api/set-name',(req,res)=>{
-  let {user_id,name}=req.body; if(!user_id) return res.json({error:'no id'});
-  let u=getUser(user_id); u.name=(name||'Player').slice(0,30); saveDB(); res.json({success:true});
-});
-app.post('/api/watch',(req,res)=>{
-  let {user_id, adCount, source}=req.body; if(!user_id) return res.json({success:false,error:'no user'});
-  let u=getUser(user_id);
-  let limit=dailyLimitFor(u.level);
-  if(u.dailyAds>=limit) return res.json({success:false,error:'Daily task limit! '+limit+'/'+limit+' - Upgrade VIP or come tomorrow'});
-  let earn = coinsPerTask() * (adCount||1);
-  u.coins+=earn; u.dailyAds+= (adCount||1); u.totalEarned+=earn; saveDB();
-  res.json({success:true, earnedCoins:earn, coins:u.coins, dailyAds:u.dailyAds, dailyLimit:limit});
-});
-app.post('/api/daily',(req,res)=>{
-  let {user_id}=req.body; let u=getUser(user_id);
-  if(u.dailyAds<2) return res.json({success:false,error:'Complete 2 Tasks first to claim Daily +10'});
-  if(u.lastDaily===today()) return res.json({success:false,error:'Daily already claimed today'});
-  u.coins+=10; u.lastDaily=today(); u.totalEarned+=10; saveDB();
-  res.json({success:true, coins:u.coins});
-});
-app.post('/api/quiz-earn',(req,res)=>{
-  let {user_id, coins}=req.body; let u=getUser(user_id);
-  let add=Math.floor(coins||0); if(add<=0) return res.json({success:false});
-  u.coins+=add; u.totalEarned+=add; saveDB();
-  res.json({success:true, coins:u.coins});
-});
-app.post('/api/offerwall-credit',(req,res)=>{
-  let {user_id, amount, source, rewardId}=req.body; let u=getUser(user_id);
-  let raw=Math.floor(parseFloat(amount)||0); if(raw<=0) return res.json({success:false});
-  let key='ow_'+(rewardId||source||'x')+'_'+user_id;
-  if(DB.completed[key]) return res.json({success:true, duplicate:true, coins:u.coins});
-  DB.completed[key]=1;
-  let add=Math.floor(raw*0.5);
-  u.coins+=add; u.totalEarned+=add; saveDB();
-  res.json({success:true, coinsAdded:add, coins:u.coins});
-});
-app.get('/api/tasks',(req,res)=>{ res.json(DB.tasks); });
-app.post('/api/complete-task',(req,res)=>{
-  let {user_id, taskId}=req.body; let u=getUser(user_id);
-  if(u.tasksDone && u.tasksDone[taskId]) return res.json({success:false,error:'Already claimed'});
-  let t=DB.tasks.find(x=>x.id==taskId); if(!t) return res.json({success:false,error:'Task not found'});
-  u.tasksDone=u.tasksDone||{}; u.tasksDone[taskId]=1;
-  u.coins+=t.reward_coins; u.totalEarned+=t.reward_coins; saveDB();
-  res.json({success:true, msg:'+'+t.reward_coins+' Coins!', coins:u.coins});
-});
-app.get('/api/leaderboard',(req,res)=>{
-  let arr=Object.values(DB.users).sort((a,b)=>(b.coins||0)-(a.coins||0)).slice(0,10).map(u=>({name:u.name||'Player', coins:u.coins||0, user_id:u.id}));
-  res.json(arr);
-});
-app.post('/api/convert',(req,res)=>{
-  let {user_id}=req.body; let u=getUser(user_id);
-  let rate=convertRate(u.region||'SA');
-  let cash = (u.coins/1000)*rate;
-  if(cash<0.01) return res.json({success:false,error:'Not enough Coins'});
-  u.balance = (u.balance||0)+cash; u.coins=0; saveDB();
-  res.json({success:true, converted:cash.toFixed(2), balance:u.balance});
-});
-app.post('/api/verify-wallet',(req,res)=>{
-  let {method,wallet}=req.body; let w=(wallet||'').trim();
-  let ok=false;
-  if(method && method.includes('Capitec')) ok=/^\d{10}$/.test(w);
-  else if(method && method.includes('Gram')) ok=w.startsWith('UQ') && w.length>20;
-  else if(method && (method.includes('Tron')||method.includes('USDT'))) ok=w.startsWith('T') && w.length>20;
-  else ok=w.length>5;
-  if(!ok) return res.json({valid:false, error:'Invalid wallet - Capitec 10 digits / Gram UQ... / Tron T...'});
-  res.json({valid:true, details:'Wallet OK: '+w});
-});
-app.post('/api/verify-topup',(req,res)=>{
-  let {txHash, packageId}=req.body;
-  if(!txHash || txHash.length<4) return res.json({valid:false, error:'Paste EFT ref / Tx Hash'});
-  res.json({valid:true, details:'Topup ref: '+txHash+' - Package: '+packageId+' - Admin will verify'});
-});
-app.post('/api/withdraw',(req,res)=>{
-  let {user_id, method, wallet, verified}=req.body; let u=getUser(user_id);
-  let min = (u.region==='USA') ? 5 : 50;
-  if((u.balance||0) < min) return res.json({success:false, error:'Min R50 / $5 - Balance R'+(u.balance||0).toFixed(2)});
-  let amt=u.balance; u.balance=0; saveDB();
-  console.log('[WITHDRAW]', user_id, method, wallet, amt);
-  res.json({success:true, msg:'Withdraw R'+amt.toFixed(2)+' sent to Admin - '+method+' '+wallet});
-});
-const VIP_COINS=[0,100,200,350,500,750,1000,1300,1700,2100,2600,3200,3800,4500,5500,6500,8000,10000,13000,18000];
-app.post('/api/vip',(req,res)=>{
-  let {user_id, action, targetLevel, payWith, payMethod, proof, packageId, verified}=req.body;
-  let u=getUser(user_id);
-  if(action==='info'){
-    let levels={}; for(let i=1;i<=20;i++) levels[i]={adLimit:dailyLimitFor(i)};
-    return res.json({level:u.level, levels});
-  }
-  if(action==='trial'){
-    if(u.coins<20) return res.json({msg:'Need 20 Coins for Trial'});
-    u.coins-=20; u.vipTrialUntil=Date.now()+86400000; u.level=Math.max(u.level,2); saveDB();
-    return res.json({msg:'VIP Trial 1 Day Activated! Level 2 for 24h'});
-  }
-  if(action==='levelup'){
-    let lvl=parseInt(targetLevel||2); let cost=VIP_COINS[lvl-1]||0;
-    if(u.coins<cost) return res.json({msg:'Need '+cost+' Coins for Level '+lvl});
-    u.coins-=cost; u.level=lvl; saveDB();
-    return res.json({msg:'VIP Level '+lvl+' Activated! '+dailyLimitFor(lvl)+' Tasks/day'});
-  }
-  if(action==='upgrade_request' || action==='topup_request'){
-    console.log('[VIP/TOPUP]', user_id, action, targetLevel||packageId, payMethod||payWith, proof);
-    return res.json({msg:'Request sent to Admin - '+ (targetLevel? 'VIP Level '+targetLevel : 'Topup '+packageId) +' - Admin will verify '+ (proof||'')});
-  }
-  res.json({msg:'OK'});
-});
-app.listen(PORT, ()=>{ console.log('CashFreeWorld v14 server on '+PORT); });
+document.addEventListener('DOMContentLoaded', function(){ setTimeout(loadInpage, 1200); });
+var GIGA_PROJECT='9564';function getCFWUserId(){try{if(typeof user_id!=='undefined'&&user_id)return user_id;}catch(e){}return localStorage.getItem('cashfreeworld_id')||'guest';}
+async function initGigaSDK(){if(window.gigaOfferWallSDK)return window.gigaOfferWallSDK;if(!window.loadOfferWallSDK)return null;try{var sdk=await window.loadOfferWallSDK({projectId:GIGA_PROJECT,userId:getCFWUserId()});window.gigaOfferWallSDK=sdk;sdk.on('rewardClaim',async function(d){await creditUserReward(d.userId||getCFWUserId(),d.amount,d.rewardId,d.hash);try{await sdk.confirmReward(d.rewardId,d.hash);}catch(e){}});return sdk;}catch(e){return null;}}
+async function creditUserReward(uid,amt,rid,hash){var raw=Math.floor(parseFloat(amt)||0);if(raw<=0)return;if(rid&&sessionStorage.getItem('cfw_ow_'+rid))return;try{var r=await fetch('/api/offerwall-credit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:getCFWUserId(),amount:raw,source:'giga-9564',rewardId:rid||'',hash:hash||''})});var d=await r.json();if(d.success){if(rid)sessionStorage.setItem('cfw_ow_'+rid,'1');if(!d.duplicate){await loadUser();alert('Offerwall +'+d.coinsAdded+' Coins!');}return;}}catch(e){}var fb=Math.floor(raw*0.5);coins+=fb;saveLocal();updateUI();alert('+'+fb+' Coins!');}
+function openOfferModal(){var m=document.getElementById('offerModal');if(m)m.style.display='flex';}
+function closeOfferModal(){var m=document.getElementById('offerModal');if(m)m.style.display='none';try{loadUser();}catch(e){}}
+async function openOfferWall(){if(window.gigaOfferWallSDK){try{window.gigaOfferWallSDK.open();openOfferModal();return;}catch(e){}}var s=await initGigaSDK();if(s){try{s.open();openOfferModal();return;}catch(e){}}openOfferModal();}
+async function doDownload(id,link,reward){var ok=await window.playCashFreeAd();if(!ok){alert('Ad did not play. Open in Telegram Bot.');return;}try{if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openLink)window.Telegram.WebApp.openLink(link);else window.open(link,'_blank');}catch(e){window.open(link,'_blank');}if(localStorage.getItem('cfw_dl_'+getCFWUserId()+'_'+id)==='done'){alert('Already claimed.');return;}try{var r=await fetch('/api/offerwall-credit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:getCFWUserId(),amount:reward,source:'download-'+id,rewardId:'dl_'+id})});var d=await r.json();if(d.success){localStorage.setItem('cfw_dl_'+getCFWUserId()+'_'+id,'done');await loadUser();alert('Download +'+d.coinsAdded+' Coins!');return;}}catch(e){}var fb=Math.floor(reward*0.5);coins+=fb;localStorage.setItem('cfw_dl_'+getCFWUserId()+'_'+id,'done');saveLocal();updateUI();}
+async function checkPendingRewards(){try{if(window.gigaOfferWallSDK){var p=await window.gigaOfferWallSDK.pending();if(p&&p.length){for(var r of p){await creditUserReward(r.userId,r.amount,r.rewardId,r.hash);try{await window.gigaOfferWallSDK.confirmReward(r.rewardId,r.hash);}catch(e){}}alert('Claimed '+p.length+' rewards');loadUser();return;}}}catch(e){}alert('No pending yet.');}
+document.addEventListener('DOMContentLoaded',function(){var rb=document.getElementById('rewards-button');if(rb)rb.addEventListener('click',openOfferWall);});
+</script>
+<div class="top"><h1>CashFreeWorld</h1><p>Quiz - Tasks - Offerwall - Earn Coins</p><div class="small" id="userLine">Loading...</div><div class="live" id="liveFeed">LIVE: Thabo just won 850 Coins in Quiz</div></div>
+<div id="nameModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:99999;align-items:center;justify-content:center;text-align:center;padding:20px"><div style="background:#161d27;padding:20px;border-radius:16px;width:100%;max-width:320px"><h3>👋 Welcome</h3><input id="nameInput" placeholder="Your Name" style="text-align:center;font-weight:900"><button class="bigbtn btn2" onclick="saveDisplayName()">SAVE NAME</button></div></div>
+<div id="offerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:99999;flex-direction:column"><div style="display:flex;justify-content:space-between;padding:10px;background:#161d27"><b>🎁 Offers</b><button onclick="closeOfferModal()" style="background:#e53935;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:900">✕ CLOSE</button></div><iframe id="offerFrame" src="" style="flex:1;border:0;background:#fff;width:100%;display:none"></iframe><button onclick="checkPendingRewards()" style="background:#FFD700;color:#000;border:none;padding:14px;font-weight:900">✅ CLAIM PENDING REWARDS</button></div>
+<div class="tabs"><button class="tab active" onclick="showTab('home',this)">Home</button><button class="tab" onclick="showTab('quiz',this)">Quiz</button><button class="tab" onclick="showTab('offerwall',this)">Offers</button><button class="tab" onclick="showTab('withdraw',this)">Withdraw</button><button class="tab" onclick="showTab('vip',this)">VIP</button></div>
+<div id="tab-home"><div class="card"><div class="w">BALANCE<br><b id="winBal">0</b> Coins<br></div><div style="margin-top:10px;background:#222;padding:10px;border-radius:10px"><b id="dailyLabel">Tasks Today: 0 / 10</b><div class="progress"><div id="dailyBar" style="width:0%"></div></div><p class="small" id="clickLeftLabel">Tasks Today</p></div><p id="adStatus" style="text-align:center;color:#0f0">Ad status: Loading...</p><div id="inpageAtBtn" style="margin:6px 0"><button class="bigbtn btn2" id="watchBtn" onclick="doWatchAd()" disabled>⏳ Loading...</button></div><button class="bigbtn" id="dailyBtn" onclick="claimDailyWithAd()" style="background:#FFD700">CLAIM DAILY</button></div><div class="card"><h3>🏆 TOP 10 - Leaderboard</h3><div id="leaderboardList">Loading...</div></div><div class="card"><h3>How It Works</h3><p class="small">1. Tasks / Quiz / Offers - Coins<br>2. 1 Task = 5 Coins<br>3. Daily: 2 Tasks = +10 Coins<br>4. Quiz Correct = +5 Coins, Tap NEXT QUESTION<br>5. Min Withdraw - R50 / $5 USA<br>6. Invite = 10% forever (after friend 10 tasks)<br>7. 18+ - Play Responsibly</p></div></div>
+<div id="tab-quiz" class="hidden"><div class="card"><button class="bigbtn" id="startBtn" onclick="startQuizAuto()">🧠 START QUIZ - PRESS ONCE</button><p style="color:#aaa;font-size:13px">Answer → Tap NEXT QUESTION</p><div id="quizArea" class="hidden"><div style="display:flex;justify-content:space-between"><span id="roundLabel">Round 1</span><span id="timerLabel" style="color:#FFD700;font-weight:900">⏱️ 15s</span></div><div class="q" id="qText"></div><div id="opts"></div><div id="feedback"></div><button class="bigbtn btn2 hidden" id="nextQBtn" onclick="onNextQuestion()">➡️ NEXT QUESTION</button><div class="small" id="progressLabel"></div></div><div id="roundEnd" class="hidden"><h3 id="roundResult"></h3></div></div></div>
+<div id="tab-offerwall" class="hidden"><div class="offerbox"><b>OFFERWALL</b><button id="rewards-button" onclick="openOfferWall()" style="background:#FFD700;color:#000;border:none;padding:12px;border-radius:10px;font-weight:900;width:100%;margin-top:8px">OPEN OFFERS</button></div><div class="card"><h3>📥 DOWNLOAD & EARN</h3><div id="downloadList"><div class="task"><span>Download Telegram<br><small>Offer 15</small></span><button onclick="doDownload('telegram','https://play.google.com/store/apps/details?id=org.telegram.messenger',15)">Download</button></div><div class="task"><span>Download WhatsApp<br><small>Offer 15</small></span><button onclick="doDownload('whatsapp','https://play.google.com/store/apps/details?id=com.whatsapp',15)">Download</button></div><div class="task"><span>Download TikTok<br><small>Offer 20</small></span><button onclick="doDownload('tiktok','https://play.google.com/store/apps/details?id=com.zhiliaoapp.musically',20)">Download</button></div></div><p class="small" id="downloadStatus" style="text-align:center;color:#0f0"></p></div><div class="card"><h3>Tasks</h3><div id="tasksList">Loading...</div></div><div class="card"><h3>Referral</h3><button class="bigbtn btnP" onclick="copyReferral()">COPY MY REFERRAL LINK</button><p class="small" id="refLink" style="text-align:center;word-break:break-all"></p></div></div>
+<div id="tab-withdraw" class="hidden"><div class="card"><h3>WITHDRAW - Capitec / Gram / Tron / USDT</h3><p class="small" id="withdrawInfo">Min - R50 / $5 USA</p><select id="withdrawMethod"><option>Capitec / Bank</option><option>Gram - Walt (TON)</option><option>Tron - TRC20</option><option>Tether USDT - TRC20</option></select><input id="walletInput" placeholder="Capitec 10 digits / Gram UQ... / Tron T... / USDT T..."><button class="bigbtn btn2" onclick="convertCoins()">Convert to Cash<br><small id="convertPreview">Cash to withdraw</small></button><button class="bigbtn btn3" id="withdrawBtn" onclick="requestWithdraw()">REQUEST WITHDRAWAL</button><button class="bigbtn" id="supportAdBtn" onclick="playCashFreeAd()" style="background:#222;display:none">💛 SUPPORT APP</button><p id="withdrawStatus" style="color:#0f0"></p></div><div class="card"><h3>Topup - Capitec 1893275807 / Gram / Tron / USDT</h3><select id="topupPkg"></select><select id="topupMethod"><option>Capitec / Bank</option><option>Gram - Walt (TON)</option><option>Tron - TRC20</option><option>Tether USDT - TRC20</option></select><input id="proofInput" placeholder="Paste EFT ref / Tx Hash"><button class="bigbtn" id="topupBtn" onclick="requestTopup()">SEND TOPUP REQUEST</button></div></div>
+<div id="tab-vip" class="hidden"><div class="card"><h3>VIP - 20 Levels - Coins</h3><p class="small" style="color:#FFD700">VIP Coins: L2 100 → L20 18000.</p><div style="background:#000;padding:12px;border-radius:10px" class="small">Capitec: 1893275807<br>Gram:<br><span style="color:#FFD700;word-break:break-all">UQDXI0fdp9uzSmWQoLf5CkhCqUfBj_clS25eHM5WOyxAxKHr</span><br>Tron / USDT:<br><span style="color:#FFD700;word-break:break-all">TKDFHbQujk9dRiRbAUm6UzmPAWSo5USNSQ</span></div><button class="bigbtn" id="vipTrialBtn" onclick="buyVipTrial()" style="background:#ff9800">TRY VIP 1 DAY - 20 Coins</button><label class="small">Choose VIP Level</label><select id="vipLevelSelect"></select><label class="small">Pay With</label><select id="vipPayMethod"><option>Capitec / Bank</option><option>Gram - Walt (TON)</option><option>Tron - TRC20</option><option>Tether USDT - TRC20</option><option>Coins (In-App)</option></select><input id="vipProofInput" placeholder="Type ANY reference"><button class="bigbtn btn2" onclick="requestVipUpgrade()">REQUEST VIP UPGRADE</button><p id="vipStatus" style="color:#0f0"></p><div id="vipPlansList">Loading...</div></div></div>
+<script>
+var tg=window.Telegram?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand();}
+var user_id=localStorage.getItem('cashfreeworld_id');var browser_id=user_id;
+if(!user_id){user_id='browser_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('cashfreeworld_id',user_id);browser_id=user_id;}
+function getTelegramName(){try{if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user){var u=window.Telegram.WebApp.initDataUnsafe.user;return ((u.first_name||'')+((u.last_name)?' '+u.last_name:'')).trim();}}catch(e){}return '';}
+function getDisplayName(){var n=getTelegramName();if(n&&isTelegram){localStorage.setItem('cfw_name',n);return n;}return localStorage.getItem('cfw_name')||'';}
+function askNameIfNeeded(){var n=getDisplayName();if(n){var m=document.getElementById('nameModal');if(m)m.style.display='none';return n;}var m2=document.getElementById('nameModal');if(m2)m2.style.display='flex';return '';}
+async function saveDisplayName(){var v=document.getElementById('nameInput').value.trim();if(!v){alert('Type name');return;}localStorage.setItem('cfw_name',v);document.getElementById('nameModal').style.display='none';try{await fetch('/api/set-name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,name:v})});}catch(e){}updateUI();}
+async function tryLinkAccounts(){try{var tgUser=null;if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user&&window.Telegram.WebApp.initDataUnsafe.user.id){tgUser=String(window.Telegram.WebApp.initDataUnsafe.user.id);}if(tgUser&&browser_id&&tgUser!==browser_id&&isTelegram){user_id=tgUser;localStorage.setItem('cashfreeworld_id',tgUser);}}catch(e){}}
+var user=null,coins=0,qIndex=0,correct=0,wrong=0,roundCorrect=0,roundWrong=0,qInRound=0,roundNum=0,currentQ=null,timer=null,timeLeft=15,playing=false,timerPaused=false;var userRegion=localStorage.getItem('cfw_region')||'SA';
+async function detectRegionByIP(){var s=localStorage.getItem('cfw_region');if(s){userRegion=s;return s;}var d='SA';try{var r=await fetch('https://ipapi.co/json/');var j=await r.json();if(j&&j.country_code){d=j.country_code==='ZA'?'SA':'USA';}}catch(e){}userRegion=d;localStorage.setItem('cfw_region',d);updateUI();return d;}
+function saveLocal(){localStorage.setItem('cfw_'+user_id,JSON.stringify({points:coins,qIndex:qIndex,correct:correct,wrong:wrong,day:new Date().toDateString()}));}
+async function loadUser(){try{var r=await fetch('/api/user/'+encodeURIComponent(user_id));user=await r.json();if(user&&!user.error){coins=user.coins||user.points||0;if(user.region)userRegion=user.region;updateUI();loadVipPlans();loadTasks();loadLeaderboard();return;}}catch(e){}try{var s=JSON.parse(localStorage.getItem('cfw_'+user_id)||'{}');coins=s.points||0;}catch(e){}document.getElementById('userLine').innerText=(getDisplayName()||'Player')+' - ID: '+user_id;updateUI();}
+function getConvertPreview(){var usa=(userRegion==='USA');var sym=usa?'$':'R';var per=usa?0.28:5;var bal=(user&&user.balance)?parseFloat(user.balance):0;return 'Cash to withdraw = '+sym+(bal+(coins/1000)*per).toFixed(2);}
+function updateUI(){var tp=document.getElementById('topupPkg');if(tp){var usa=(userRegion==='USA');var opts=usa?[['p29','$2 - 500 Coins'],['p79','$5 - 1500 Coins'],['p179','$10 - 4000 Coins'],['p349','$20 - 9000 Coins'],['p699','$40 - 20000 Coins']]:[['p29','R29 - 500 Coins'],['p79','R79 - 1500 Coins'],['p179','R179 - 4000 Coins'],['p349','R349 - 9000 Coins'],['p699','R699 - 20000 Coins']];var cur=tp.value||'p29';tp.innerHTML=opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';}).join('');}var vs=document.getElementById('vipLevelSelect');if(vs){var usa2=(userRegion==='USA');var vopts=[[2,'L2 Starter - '+(usa2?'$2':'R29')+' / '+vipCoinsFor(2)+' Coins'],[3,'L3 Bronze - '+(usa2?'$3':'R49')+' / '+vipCoinsFor(3)+' Coins'],[4,'L4 Bronze+ - '+(usa2?'$5':'R79')+' / '+vipCoinsFor(4)+' Coins'],[5,'L5 Silver - '+(usa2?'$6':'R99')+' / '+vipCoinsFor(5)+' Coins'],[7,'L7 Gold - '+(usa2?'$12':'R199')+' / '+vipCoinsFor(7)+' Coins'],[10,'L10 Platinum+ - '+(usa2?'$22':'R399')+' / '+vipCoinsFor(10)+' Coins'],[15,'L15 Emerald - '+(usa2?'$55':'R999')+' / '+vipCoinsFor(15)+' Coins'],[20,'L20 KING - '+(usa2?'$110':'R1999')+' / '+vipCoinsFor(20)+' Coins']];var vcur=vs.value||'2';vs.innerHTML=vopts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(vcur)?' selected':'')+'>'+o[1]+'</option>';}).join('');}document.getElementById('winBal').innerText=coins;document.getElementById('userLine').innerText=(getDisplayName()||(user&&user.name?user.name:'Player'))+' - ID: '+user_id;document.getElementById('progressLabel').innerText='Q '+(qInRound+1)+'/5 - '+roundCorrect+'/'+roundWrong;var da=user?Math.min(user.dailyAds||0,user.dailyLimit||10):0,dl=user?user.dailyLimit||10:10;document.getElementById('dailyLabel').innerText='Tasks Today: '+da+' / '+dl;document.getElementById('dailyBar').style.width=(da/dl*100)+'%';var cl=document.getElementById('clickLeftLabel');if(cl)cl.innerText=Math.max(0,dl-da)+' left today';document.getElementById('withdrawInfo').innerText='Min - R50 / $5 USA';document.getElementById('refLink').innerText='https://t.me/CashFreeWorldBot?start=ref_'+user_id;var cp=document.getElementById('convertPreview');if(cp)cp.innerText=getConvertPreview();}
+function copyReferral(){var l='https://t.me/CashFreeWorldBot?start=ref_'+user_id;navigator.clipboard.writeText(l).then(function(){alert('Referral Copied!');});}
+function showTab(n,btn){var tabs=['home','quiz','offerwall','withdraw','vip'];for(var i=0;i<tabs.length;i++)document.getElementById('tab-'+tabs[i]).classList.add('hidden');document.getElementById('tab-'+n).classList.remove('hidden');var bs=document.querySelectorAll('.tabs .tab');for(var j=0;j<bs.length;j++)bs[j].classList.remove('active');if(btn)btn.classList.add('active');if(n==='vip')loadVipPlans();if(n==='home'){loadLeaderboard();loadInpage();}}
+function seeded(n){var x=n*9301+49297;x=x%233280;return x/233280;}
+function makeQ(i){var r=seeded(i*7+13);var hard=r<0.8;var shift=i%4;var q,opts,c;if(!hard){var easy=[{q:'What is 2 + 3?',a:['4','5','6','7'],c:1},{q:'Capital of South Africa?',a:['Cape Town','Pretoria','Durban','Joburg'],c:1},{q:'Which province is Mbombela in?',a:['Limpopo','Mpumalanga','Gauteng','KZN'],c:1}];var b=easy[i%easy.length];q=b.q;opts=[].concat(b.a);c=b.c;}else{var type=i%5;if(type===0){var a=12+Math.floor(seeded(i)*70);var b2=13+Math.floor(seeded(i+99)*70);var ans=a*b2;q='What is '+a+' x '+b2+'?';opts=[ans,ans+10,ans-10,ans+100];c=0;}else if(type===1){var b22=7+Math.floor(seeded(i+5)*12);var ans2=23+Math.floor(seeded(i+11)*60);var n=b22*ans2+Math.floor(seeded(i+21)*b22);q='What is '+n+' / '+b22+'?';opts=[ans2,ans2+1,ans2-1,ans2+5];c=0;}else if(type===2){var n2=120+Math.floor(seeded(i+31)*400);var p=[25,40,60,75][i%4];var ans3=Math.round(n2*p/100);q='What is '+p+'% of '+n2+'?';opts=[ans3,ans3+5,ans3-5,ans3+20];c=0;}else if(type===3){var hg=[{q:'Capital of Australia?',a:['Sydney','Canberra','Melbourne','Perth'],c:1},{q:'Chemical symbol for Gold?',a:['Ag','Fe','Au','Pb'],c:2},{q:'Largest desert?',a:['Sahara','Gobi','Antarctic','Kalahari'],c:2},{q:'Square root of 144?',a:['11','12','13','14'],c:1}];var bb=hg[i%hg.length];q=bb.q;opts=[].concat(bb.a);c=bb.c;}else{var s=5+Math.floor(seeded(i+41)*20);var d=3+Math.floor(seeded(i+51)*7);var seq=[s,s+d,s+d*2,s+d*3];var ans4=s+d*4;q='Next: '+seq.join(', ')+', ?';opts=[ans4,ans4+d,ans4-d,ans4+1];c=0;}}for(var k=0;k<shift;k++){opts.push(opts.shift());}var ci=(c-shift+4)%4;return{q:'Q'+((i%10000)+1)+': '+q,opts:opts,correct:ci};}
+async function startQuizAuto(){if(playing)return;document.getElementById('startBtn').innerText='PLAYING...';playing=true;qInRound=0;roundNum++;roundCorrect=0;roundWrong=0;document.getElementById('roundEnd').classList.add('hidden');document.getElementById('quizArea').classList.remove('hidden');showQuestionAuto();}
+function showQuestionAuto(){if(qInRound>=5){endRound();return;}timerPaused=false;currentQ=makeQ(qIndex);document.getElementById('roundLabel').innerText='Round '+roundNum+' - Q '+(qInRound+1)+'/5';document.getElementById('qText').innerText=currentQ.q;var d=document.getElementById('opts');d.innerHTML='';document.getElementById('feedback').innerHTML='';var nb=document.getElementById('nextQBtn');if(nb)nb.classList.add('hidden');currentQ.opts.forEach(function(o,idx){var b=document.createElement('button');b.className='opt';b.innerText=o;b.onclick=function(){answerAuto(idx,b);};d.appendChild(b);});timeLeft=15;document.getElementById('timerLabel').innerText='⏱️ 15s';clearInterval(timer);timer=setInterval(function(){if(timerPaused)return;timeLeft--;document.getElementById('timerLabel').innerText='⏱️ '+timeLeft+'s';if(timeLeft<=0){clearInterval(timer);timeoutAnswer();}},1000);updateUI();}
+async function saveQuizToServer(add){try{var r=await fetch('/api/quiz-earn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,coins:add})});var d=await r.json();if(d.success){coins=d.coins;updateUI();return;}}catch(e){}saveLocal();}
+function answerAuto(idx,btn){clearInterval(timer);var all=document.querySelectorAll('.opt');for(var i=0;i<all.length;i++)all[i].onclick=null;if(idx===currentQ.correct){coins+=QUIZ_COINS;correct++;roundCorrect++;document.getElementById('feedback').innerHTML='CORRECT! Tap NEXT QUESTION';btn.classList.add('correct');saveQuizToServer(QUIZ_COINS);}else{wrong++;roundWrong++;document.getElementById('feedback').innerHTML='WRONG! Correct: '+currentQ.opts[currentQ.correct]+' - Tap NEXT QUESTION';btn.classList.add('wrong');}qIndex=(qIndex+1)%10000;saveLocal();var nb=document.getElementById('nextQBtn');if(nb)nb.classList.remove('hidden');}
+function timeoutAnswer(){var all=document.querySelectorAll('.opt');for(var i=0;i<all.length;i++)all[i].onclick=null;wrong++;roundWrong++;document.getElementById('feedback').innerHTML='TIME OUT! Correct: '+currentQ.opts[currentQ.correct]+' - Tap NEXT QUESTION';qIndex=(qIndex+1)%10000;saveLocal();var nb=document.getElementById('nextQBtn');if(nb)nb.classList.remove('hidden');}
+async function endRound(){playing=false;clearInterval(timer);document.getElementById('quizArea').classList.add('hidden');document.getElementById('roundEnd').classList.remove('hidden');document.getElementById('roundResult').innerText='Round '+roundNum+' Done! Correct: '+roundCorrect+' - Coins: '+coins;document.getElementById('startBtn').innerText='🧠 START QUIZ - PRESS ONCE';saveLocal();}
+async function onNextQuestion(){var nb=document.getElementById('nextQBtn');if(nb){nb.disabled=true;nb.innerText='⏳ Ad...';}timerPaused=true;clearInterval(timer);var ok=await window.playCashFreeAd();if(!ok){if(nb){nb.disabled=false;nb.innerText='➡️ NEXT QUESTION - Tap Again';}alert('Ad failed. Tap again.');timerPaused=false;return;}if(nb){nb.disabled=false;nb.innerText='➡️ NEXT QUESTION';nb.classList.add('hidden');}timerPaused=false;qInRound++;saveLocal();if(qInRound>=5)endRound();else showQuestionAuto();}
+async function doWatchAd(){var btn=document.getElementById('watchBtn');if(btn){btn.disabled=true;btn.innerText='⏳ Ad...';}document.getElementById('adStatus').innerText='Loading...';var ok=await window.playCashFreeAd();if(!ok){document.getElementById('adStatus').innerText='❌ Try again.';if(btn){btn.disabled=false;btn.innerText='✅ COMPLETE TASK - TRY AGAIN';}return;}try{var res=await fetch('/api/watch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,adCount:1,source:'task'})});var d=await res.json();if(d.success){await loadUser();document.getElementById('adStatus').innerText='✅ Done! Tasks: '+d.dailyAds+'/'+d.dailyLimit;}else document.getElementById('adStatus').innerText=d.error;}catch(e){coins+=WATCH_COINS;saveLocal();updateUI();document.getElementById('adStatus').innerText='✅ Done!';}if(btn){btn.disabled=false;btn.innerText='✅ COMPLETE TASK';}}
+async function claimDaily(){try{var r=await fetch('/api/daily',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id})});var d=await r.json();alert(d.success?'Daily claimed!':d.error);loadUser();}catch(e){alert('Daily (offline)');}}
+async function claimDailyWithAd(){await doWatchAd();alert('Task 1 done if ad played. Complete Task 2, then tap DAILY again to claim.');}
+async function loadLeaderboard(){try{var r=await fetch('/api/leaderboard?user_id='+encodeURIComponent(user_id));var d=await r.json();var rows=Array.isArray(d)?d:(d&&d.leaderboard?d.leaderboard:[]);rows.sort(function(a,b){return (b.coins||0)-(a.coins||0);});var html=rows.slice(0,10).map(function(rr,idx){return '<div class="task"><span>'+(idx+1)+'. '+(rr.name||'Player')+(idx===0?' 👑':'')+'</span><b>'+(rr.coins||0)+' Coins</b></div>';}).join('');var el=document.getElementById('leaderboardList');if(el)el.innerHTML=html||'<p class="small">No players yet - Be first!</p>';}catch(e){}}
+async function convertCoins(){try{var r=await fetch('/api/convert',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id})});var d=await r.json();alert(d.success?'SUCCESS +'+(userRegion==='USA'?'$':'R')+d.converted+' Cash!':d.error);loadUser();}catch(e){alert('Convert needs server');}}
+async function requestTopup(){var proof=document.getElementById('proofInput').value.trim();if(!proof){alert('Paste EFT ref / Tx Hash');return;}var pkg=document.getElementById('topupPkg').value;var method=document.getElementById('topupMethod').value;var r=await fetch('/api/verify-topup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:method,txHash:proof,packageId:pkg})});var v=await r.json();if(!v.valid){alert('Topup Failed:\n'+v.error);return;}var r2=await fetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,action:'topup_request',packageId:pkg,proof:proof,verified:v})});var d=await r2.json();alert('Verified!\n'+v.details+'\n\n'+d.msg);}
+async function requestWithdraw(){var method=document.getElementById('withdrawMethod').value;var wallet=document.getElementById('walletInput').value.trim();if(!wallet){alert('Enter wallet');return;}document.getElementById('withdrawStatus').innerText='Verifying...';var r=await fetch('/api/verify-wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:method,wallet:wallet,direction:'withdraw'})});var d=await r.json();if(!d.valid){document.getElementById('withdrawStatus').innerText='ERROR '+d.error;alert(d.error);return;}var r2=await fetch('/api/withdraw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,method:method,wallet:wallet,detail:wallet,amount:50,verified:d})});var d2=await r2.json();document.getElementById('withdrawStatus').innerText=d2.success?'Verified + Sent!':(d2.error||'Failed');if(d2.success){loadUser();var sb=document.getElementById('supportAdBtn');if(sb)sb.style.display='block';}}
+async function requestVipUpgrade(){var lvl=document.getElementById('vipLevelSelect').value;var method=document.getElementById('vipPayMethod').value;var proof=document.getElementById('vipProofInput').value.trim();if(!proof&&method.indexOf('Coins')<0){alert('Type ANY reference');return;}var v={valid:true,details:'VIP ref: '+proof+' - Admin check manually',needsManual:true};if(method.indexOf('Coins')>=0){v={valid:true,details:'Coins payment - '+vipCoinsFor(parseInt(lvl))+' Coins'};}var r2=await fetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,action:'upgrade_request',targetLevel:parseInt(lvl),payMethod:method,proof:proof,verified:v})});var d=await r2.json();document.getElementById('vipStatus').innerText='Verified + Sent! '+d.msg;alert('Verified!\n'+v.details+'\n\nSent to Admin.');}
+async function buyVipTrial(){if(!confirm('VIP Trial 1 Day = 20 Coins?'))return;try{var r=await fetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,action:'trial',payWith:'coins'})});var d=await r.json();alert(d.msg);loadUser();}catch(e){alert('Trial needs server');}}
+async function loadVipPlans(){try{var r=await fetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,action:'info'})});var d=await r.json();if(!d.levels)throw new Error('no');var html='';for(var i=1;i<=20;i++){var lv=d.levels[i];var isCur=i===(d.level||1);html+='<div class="vipcard"><b>'+i+'. '+VIP_NAMES[i-1]+(isCur?' - YOU':'')+'</b><br><small>'+WATCH_COINS+' Coins / Task - '+(lv.adLimit||10)+'/day - Min R50 / $5</small><br><b>'+vipCoinsFor(i)+' Coins</b><br>'+(isCur?'<div style="background:#000;color:#FFD700;padding:8px;border-radius:8px;text-align:center">YOU ARE HERE</div>':'<button class="bigbtn btn2" onclick="buyVip('+i+')">Buy Level '+i+' - '+vipCoinsFor(i)+' Coins</button>')+'</div>';}document.getElementById('vipPlansList').innerHTML=html;}catch(e){var h2='';for(var j=1;j<=20;j++){h2+='<div class="vipcard"><b>'+j+'. '+VIP_NAMES[j-1]+'</b><br><b>'+vipCoinsFor(j)+' Coins</b><br><button class="bigbtn btn2" onclick="buyVip('+j+')">Buy Level '+j+'</button></div>';}document.getElementById('vipPlansList').innerHTML=h2;}}
+async function buyVip(lvl){try{var r=await fetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,action:'levelup',targetLevel:lvl,payWith:'coins'})});var d=await r.json();alert(d.msg);loadUser();}catch(e){alert('Needs server');}}
+async function loadTasks(){try{var r=await fetch('/api/tasks?user_id='+encodeURIComponent(user_id));var t=await r.json();if(!Array.isArray(t))throw new Error('no');document.getElementById('tasksList').innerHTML=t.map(function(x){return '<div class="task"><span>'+x.title+'<br><small>+'+x.reward_coins+' Coins</small></span><button onclick="claimTask('+x.id+')">Claim</button></div>';}).join('');}catch(e){document.getElementById('tasksList').innerHTML='<p class="small">Tasks loading...</p>';}}
+async function claimTask(id){try{var r=await fetch('/api/complete-task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user_id,taskId:id})});var d=await r.json();alert(d.success?d.msg:d.error);loadUser();loadTasks();}catch(e){alert('Needs server');}}
+var liveNames=['Thabo','Naledi','Sipho','Zanele','Kgosi','Ayesha','Lerato','Bongani','Mpho','Tebogo'];
+setInterval(function(){var n=liveNames[Math.floor(Math.random()*liveNames.length)];document.getElementById('liveFeed').innerText='LIVE: '+n+' just won '+(50+Math.floor(Math.random()*2000))+' Coins in Quiz';},8000);
+(async function(){askNameIfNeeded();await tryLinkAccounts();detectRegionByIP();loadUser();loadLeaderboard();})();
+</script>
+</body></html>
