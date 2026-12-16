@@ -1,16 +1,13 @@
-// CashFreeWorld - server.js - v15 loader + Spot 6156857 - Render
+// CashFreeWorld - server.js - v14 leaderboard + inpage at button - Spot 6156857
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const app = express();
 const PORT = process.env.PORT || 10000;
-
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/', (req,res)=>{ res.sendFile(path.join(__dirname,'index.html')); });
 app.get('/index.html',(req,res)=>{ res.sendFile(path.join(__dirname,'index.html')); });
-
-// --- DB (in-memory + file backup) ---
 const DB_FILE = path.join(__dirname,'cfw_db.json');
 let DB = { users:{}, tasks:[
   {id:1,title:'Join Telegram Channel',reward_coins:10},
@@ -28,14 +25,9 @@ function getUser(id){
   if(u.dailyDate!==today()){ u.dailyAds=0; u.dailyDate=today(); }
   return u;
 }
-function dailyLimitFor(level){
-  if(level<=1) return 10;
-  return 10 + (level-1)*10;
-}
+function dailyLimitFor(level){ if(level<=1) return 10; return 10 + (level-1)*10; }
 function coinsPerTask(){ return 5; }
 function convertRate(region){ return region==='USA' ? 0.28 : 5; }
-
-// --- USER ---
 app.get('/api/user/:id',(req,res)=>{
   let u=getUser(req.params.id);
   let limit=dailyLimitFor(u.level);
@@ -45,8 +37,6 @@ app.post('/api/set-name',(req,res)=>{
   let {user_id,name}=req.body; if(!user_id) return res.json({error:'no id'});
   let u=getUser(user_id); u.name=(name||'Player').slice(0,30); saveDB(); res.json({success:true});
 });
-
-// --- WATCH ---
 app.post('/api/watch',(req,res)=>{
   let {user_id, adCount, source}=req.body; if(!user_id) return res.json({success:false,error:'no user'});
   let u=getUser(user_id);
@@ -56,8 +46,6 @@ app.post('/api/watch',(req,res)=>{
   u.coins+=earn; u.dailyAds+= (adCount||1); u.totalEarned+=earn; saveDB();
   res.json({success:true, earnedCoins:earn, coins:u.coins, dailyAds:u.dailyAds, dailyLimit:limit});
 });
-
-// --- DAILY ---
 app.post('/api/daily',(req,res)=>{
   let {user_id}=req.body; let u=getUser(user_id);
   if(u.dailyAds<2) return res.json({success:false,error:'Complete 2 Tasks first to claim Daily +10'});
@@ -65,16 +53,12 @@ app.post('/api/daily',(req,res)=>{
   u.coins+=10; u.lastDaily=today(); u.totalEarned+=10; saveDB();
   res.json({success:true, coins:u.coins});
 });
-
-// --- QUIZ EARN ---
 app.post('/api/quiz-earn',(req,res)=>{
   let {user_id, coins}=req.body; let u=getUser(user_id);
   let add=Math.floor(coins||0); if(add<=0) return res.json({success:false});
   u.coins+=add; u.totalEarned+=add; saveDB();
   res.json({success:true, coins:u.coins});
 });
-
-// --- OFFERWALL CREDIT ---
 app.post('/api/offerwall-credit',(req,res)=>{
   let {user_id, amount, source, rewardId}=req.body; let u=getUser(user_id);
   let raw=Math.floor(parseFloat(amount)||0); if(raw<=0) return res.json({success:false});
@@ -85,8 +69,6 @@ app.post('/api/offerwall-credit',(req,res)=>{
   u.coins+=add; u.totalEarned+=add; saveDB();
   res.json({success:true, coinsAdded:add, coins:u.coins});
 });
-
-// --- TASKS ---
 app.get('/api/tasks',(req,res)=>{ res.json(DB.tasks); });
 app.post('/api/complete-task',(req,res)=>{
   let {user_id, taskId}=req.body; let u=getUser(user_id);
@@ -96,18 +78,10 @@ app.post('/api/complete-task',(req,res)=>{
   u.coins+=t.reward_coins; u.totalEarned+=t.reward_coins; saveDB();
   res.json({success:true, msg:'+'+t.reward_coins+' Coins!', coins:u.coins});
 });
-
-// --- LEADERBOARD - FIXED: always returns top 10 + you ---
 app.get('/api/leaderboard',(req,res)=>{
-  let me = req.query.user_id ? getUser(req.query.user_id) : null;
-  if(me) saveDB();
   let arr=Object.values(DB.users).sort((a,b)=>(b.coins||0)-(a.coins||0)).slice(0,10).map(u=>({name:u.name||'Player', coins:u.coins||0, user_id:u.id}));
-  if(arr.length===0 && me) arr=[{name:me.name||'Player', coins:me.coins||0, user_id:me.id}];
-  let myRank = me ? (Object.values(DB.users).sort((a,b)=>(b.coins||0)-(a.coins||0)).findIndex(u=>u.id===me.id)+1) : 0;
-  res.json({leaderboard:arr, myRank:myRank, myCoins:me?me.coins:0});
+  res.json(arr);
 });
-
-// --- CONVERT ---
 app.post('/api/convert',(req,res)=>{
   let {user_id}=req.body; let u=getUser(user_id);
   let rate=convertRate(u.region||'SA');
@@ -116,8 +90,6 @@ app.post('/api/convert',(req,res)=>{
   u.balance = (u.balance||0)+cash; u.coins=0; saveDB();
   res.json({success:true, converted:cash.toFixed(2), balance:u.balance});
 });
-
-// --- VERIFY WALLET / TOPUP ---
 app.post('/api/verify-wallet',(req,res)=>{
   let {method,wallet}=req.body; let w=(wallet||'').trim();
   let ok=false;
@@ -133,8 +105,6 @@ app.post('/api/verify-topup',(req,res)=>{
   if(!txHash || txHash.length<4) return res.json({valid:false, error:'Paste EFT ref / Tx Hash'});
   res.json({valid:true, details:'Topup ref: '+txHash+' - Package: '+packageId+' - Admin will verify'});
 });
-
-// --- WITHDRAW ---
 app.post('/api/withdraw',(req,res)=>{
   let {user_id, method, wallet, verified}=req.body; let u=getUser(user_id);
   let min = (u.region==='USA') ? 5 : 50;
@@ -143,8 +113,6 @@ app.post('/api/withdraw',(req,res)=>{
   console.log('[WITHDRAW]', user_id, method, wallet, amt);
   res.json({success:true, msg:'Withdraw R'+amt.toFixed(2)+' sent to Admin - '+method+' '+wallet});
 });
-
-// --- VIP - Coins ONLY ---
 const VIP_COINS=[0,100,200,350,500,750,1000,1300,1700,2100,2600,3200,3800,4500,5500,6500,8000,10000,13000,18000];
 app.post('/api/vip',(req,res)=>{
   let {user_id, action, targetLevel, payWith, payMethod, proof, packageId, verified}=req.body;
@@ -170,5 +138,4 @@ app.post('/api/vip',(req,res)=>{
   }
   res.json({msg:'OK'});
 });
-
-app.listen(PORT, ()=>{ console.log('CashFreeWorld v15 server on '+PORT); });
+app.listen(PORT, ()=>{ console.log('CashFreeWorld v14 server on '+PORT); });
