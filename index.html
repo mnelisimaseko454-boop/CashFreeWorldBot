@@ -71,4 +71,5 @@ var liveNames=['Thabo','Naledi','Sipho','Zanele','Kgosi','Ayesha','Lerato','Bong
 setInterval(function(){var n=liveNames[Math.floor(Math.random()*liveNames.length)];document.getElementById('liveFeed').innerText='LIVE: '+n+' just won '+(50+Math.floor(Math.random()*2000))+' Coins in Quiz';},8000);
 (async function(){askNameIfNeeded();await tryLinkAccounts();detectRegionByIP();loadUser();loadLeaderboard();})();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body></html>
