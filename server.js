@@ -26,6 +26,16 @@ function getUser(id){
 function dailyLimitFor(level){ return level<=1 ? 10 : 10 + (level-1)*10; }
 function convertRate(region){ return region==='USA' ? 0.28 : 5; }
 
+app.get('/api/tasks',(req,res)=>{
+  res.json([
+    {id:1,title:'Join Telegram Channel',reward_coins:10,link:'https://t.me/CashFreeWorld'},
+    {id:2,title:'Follow on X',reward_coins:10,link:'https://x.com/CashFreeWorld'},
+    {id:3,title:'Share Referral Link',reward_coins:15,link:''},
+    {id:4,title:'Watch Video Ad',reward_coins:5,link:''},
+    {id:5,title:'Daily Check-in',reward_coins:10,link:''}
+  ]);
+});
+
 app.get('/api/user/:id',(req,res)=>{
   let u=getUser(req.params.id); let limit=dailyLimitFor(u.level);
   res.json({ user_id:u.id, name:u.name, coins:u.coins, points:u.coins, balance:u.balance, level:u.level, dailyAds:u.dailyAds, dailyLimit:limit, region:u.region||'SA' });
