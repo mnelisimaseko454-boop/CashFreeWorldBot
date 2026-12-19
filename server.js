@@ -1,5 +1,24 @@
 // CashFreeWorld - server.js - NO SUPABASE - Local + Render file DB
 const express = require('express');
+// ===== TELEGRAM BOT - INSIDE SAME SERVER - NO 502 =====
+try{
+  const TelegramBot = require('node-telegram-bot-api');
+  const BOT_TOKEN = process.env.BOT_TOKEN;
+  const WEBAPP_URL = process.env.WEBAPP_URL || 'https://cashfreeworldbot.onrender.com';
+  if(BOT_TOKEN){
+    const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+    bot.on('polling_error', (e)=> console.log('Bot polling error:', e.message));
+    bot.onText(/\/start(.*)/, async (msg) => {
+      try{
+        await bot.sendMessage(msg.chat.id,
+          'CashFreeWorld - Quiz - Watch\n\nEarn Coins - Convert - Withdraw\nMin Withdraw R100\nPay: Capitec / Gram / Tron / USDT / Stars\n\nTap OPEN to play 👇',
+          { reply_markup: { inline_keyboard: [[ { text: 'OPEN CashFreeWorld', web_app: { url: WEBAPP_URL } } ]] } }
+        );
+      }catch(e){ console.log('send start failed', e.message); }
+    });
+    console.log('Bot running...');
+  } else console.log('NO BOT_TOKEN - bot skipped, web still runs');
+}catch(e){ console.log('Bot init failed:', e.message); }
 const path = require('path');
 const fs = require('fs');
 const app = express();
