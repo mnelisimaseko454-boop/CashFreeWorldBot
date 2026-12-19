@@ -179,4 +179,27 @@ app.post('/api/vip',(req,res)=>{
   if(action==='levelup'){ let lvl=parseInt(targetLevel||2); let cost=VIP_COINS[lvl-1]||0; if(u.coins<cost) return res.json({msg:'Need '+cost+' Coins for Level '+lvl}); u.coins-=cost; u.level=lvl; saveDB(); return res.json({msg:'VIP Level '+lvl+' Activated!'}); }
   res.json({msg:'OK'});
 });
+
+// ================= VERIFY - ONLY ADDITION =================
+app.post('/api/verify-topup',(req,res)=>{
+  let {method, txHash, packageId} = req.body;
+  if(!txHash || String(txHash).trim().length < 3) return res.json({valid:false, error:'Paste EFT ref / Tx Hash'});
+  if(!TOPUP_PKGS[packageId]) return res.json({valid:false, error:'Invalid package'});
+  res.json({valid:true, details:'Topup '+packageId+' - '+method+' - Ref: '+txHash+' - Admin check manually', needsManual:true});
+});
+app.post('/api/verify-wallet',(req,res)=>{
+  let {method, wallet} = req.body;
+  wallet = String(wallet||'').trim();
+  if(!wallet) return res.json({valid:false, error:'Enter wallet'});
+  if(method==='Capitec / Bank'){
+    if(!/^\d{10}$/.test(wallet)) return res.json({valid:false, error:'Capitec must be 10 digits'});
+  }
+  if(method==='Gram - Walt (TON)'){
+    if(!wallet.startsWith('UQ')) return res.json({valid:false, error:'Gram Walt must start with UQ...'});
+  }
+  if(method==='Tron - TRC20' || method==='Tether USDT - TRC20'){
+    if(!wallet.startsWith('T') || wallet.length < 30) return res.json({valid:false, error:'Tron / USDT must start with T... and be full address'});
+  }
+  res.json({valid:true, details:'Wallet verified: '+method+' - '+wallet});
+});
 app.listen(PORT, ()=>{ console.log('CashFreeWorld local+Render server on '+PORT); });
