@@ -1,4 +1,4 @@
-// CashFreeWorld - server.js - NO SUPABASE - Local + Render file DB - Real Leaderboard Only
+// CashFreeWorld - server.js - NO SUPABASE - Local + Render file DB
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -9,13 +9,14 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.get('/', (req,res)=>{ res.sendFile(path.join(__dirname,'index.html')); });
 app.get('/index.html',(req,res)=>{ res.sendFile(path.join(__dirname,'index.html')); });
 
+const ADMIN_KEY = process.env.ADMIN_KEY || 'cashfree-admin-123';
 const DB_FILE = path.join(__dirname,'cfw_db.json');
 let DB = { users:{}, tasks:[
   {id:1,title:'Join Telegram Channel',reward_coins:10},
   {id:2,title:'Follow on X',reward_coins:10},
   {id:3,title:'Share Referral Link',reward_coins:15},
-], completed:{} };
-try{ if(fs.existsSync(DB_FILE)){ DB = JSON.parse(fs.readFileSync(DB_FILE,'utf8')); DB.users=DB.users||{}; } }catch(e){}
+], completed:{}, topups:[], withdrawals:[] };
+try{ if(fs.existsSync(DB_FILE)){ DB = JSON.parse(fs.readFileSync(DB_FILE,'utf8')); DB.users=DB.users||{}; DB.topups=DB.topups||[]; DB.withdrawals=DB.withdrawals||[]; } }catch(e){}
 function saveDB(){ try{ fs.writeFileSync(DB_FILE, JSON.stringify(DB)); }catch(e){} }
 function today(){ return new Date().toISOString().slice(0,10); }
 function getUser(id){
@@ -25,6 +26,18 @@ function getUser(id){
 }
 function dailyLimitFor(level){ return level<=1 ? 10 : 10 + (level-1)*10; }
 function convertRate(region){ return region==='USA' ? 0.28 : 5; }
+function isAdmin(req){ return req.headers['x-admin-key'] === ADMIN_KEY || req.body.adminKey === ADMIN_KEY || req.query.adminKey === ADMIN_KEY; }
+function newId(p){ return p+'_'+Date.now()+'_'+Math.floor(Math.random()*10000); }
+
+// ===== TOPUP PACKAGES - SAME AS SHAYA STYLE =====
+// R29=500, R79=1500, R179=4000, R349=9000, R699=20000 - Coins + Points same
+const TOPUP_PKGS = {
+  p29:{amount:29, coins:500, points:500},
+  p79:{amount:79, coins:1500, points:1500},
+  p179:{amount:179, coins:4000, points:4000},
+  p349:{amount:349, coins:9000, points:9000},
+  p699:{amount:699, coins:20000, points:20000},
+};
 
 app.get('/api/tasks',(req,res)=>{
   res.json([
@@ -35,7 +48,6 @@ app.get('/api/tasks',(req,res)=>{
     {id:5,title:'Daily Check-in',reward_coins:10,link:''}
   ]);
 });
-
 app.get('/api/user/:id',(req,res)=>{
   let u=getUser(req.params.id); let limit=dailyLimitFor(u.level);
   res.json({ user_id:u.id, name:u.name, coins:u.coins, points:u.coins, balance:u.balance, level:u.level, dailyAds:u.dailyAds, dailyLimit:limit, region:u.region||'SA' });
@@ -60,7 +72,6 @@ app.post('/api/complete-task',(req,res)=>{
   u.tasksDone=u.tasksDone||{}; u.tasksDone[taskId]=1; u.coins+=t.reward_coins; u.totalEarned+=t.reward_coins; saveDB();
   res.json({success:true, msg:'+'+t.reward_coins+' Coins!', coins:u.coins});
 });
-// REAL LEADERBOARD - only real DB users, sorted by real coins
 app.get('/api/leaderboard',(req,res)=>{
   let arr=Object.values(DB.users).sort((a,b)=>(b.coins||0)-(a.coins||0)).slice(0,10).map(u=>({name:u.name||'Player', coins:u.coins||0, user_id:u.id}));
   res.json(arr);
@@ -70,15 +81,100 @@ app.post('/api/convert',(req,res)=>{
   let cash=(u.coins/1000)*rate; if(cash<0.01) return res.json({success:false,error:'Not enough Coins'});
   u.balance=(u.balance||0)+cash; u.coins=0; saveDB(); res.json({success:true, converted:cash.toFixed(2), balance:u.balance});
 });
-app.post('/api/withdraw',(req,res)=>{
-  let {user_id, method, wallet}=req.body; let u=getUser(user_id);
-  let min=(u.region==='USA')?5:50; if((u.balance||0)<min) return res.json({success:false, error:'Min R50 / $5 - Balance R'+(u.balance||0).toFixed(2)});
-  let amt=u.balance; u.balance=0; saveDB(); console.log('[WITHDRAW]',user_id,method,wallet,amt);
-  res.json({success:true, msg:'Withdraw R'+amt.toFixed(2)+' sent to Admin - '+method+' '+wallet});
+
+// ================= TOPUP - SHAYA STYLE =================
+// Frontend calls: POST /api/vip {userId, action:'topup_request', packageId:'p29', proof:'Name + Amount'}
+// ALSO supports: POST /api/topup-request {user_id, packageId, proof}
+function createTopup(user_id, packageId, proof){
+  let u=getUser(user_id);
+  let pkg=TOPUP_PKGS[packageId]; if(!pkg) return {error:'Invalid package'};
+  if(!proof) return {error:'Enter proof'};
+  let t={ id:newId('TOP'), user_id, name:u.name, packageId, amount:pkg.amount, coins:pkg.coins, points:pkg.points, proof, status:'pending', createdAt:new Date().toISOString() };
+  DB.topups.push(t); saveDB(); return {success:true, topup:t};
+}
+app.post('/api/topup-request',(req,res)=>{
+  let {user_id, packageId, proof} = req.body;
+  let r=createTopup(user_id, packageId, proof);
+  if(r.error) return res.json({success:false, error:r.error});
+  res.json({success:true, msg:'Topup request sent - waiting for Admin approval', topup:r.topup});
 });
+app.get('/api/topup-history/:id',(req,res)=>{ res.json(DB.topups.filter(t=>t.user_id===req.params.id).reverse()); });
+
+// ================= WITHDRAW - SHAYA STYLE =================
+// Frontend calls: POST /api/withdraw {user_id, method, wallet, amount, network}
+// amount = for Airtime/Data (R amount). For Cash, uses full balance. Balance HELD until admin decides.
+app.post('/api/withdraw',(req,res)=>{
+  let {user_id, method, wallet, amount, network} = req.body;
+  let u=getUser(user_id);
+  let isAirtime = method==='Airtime' || method==='Data';
+  let amt;
+  if(isAirtime){
+    amt=Number(amount||0); if(!amt || amt<=0) return res.json({success:false, error:'Enter R amount e.g. 10'});
+    // 110 Coins = R1
+    let needCoins = Math.ceil(amt*110);
+    if((u.coins||0) < needCoins) return res.json({success:false, error:'Need '+needCoins+' Coins for R'+amt+' Airtime'});
+    u.coins -= needCoins; // held
+  } else {
+    let min=(u.region==='USA')?5:50; if((u.balance||0)<min) return res.json({success:false, error:'Min R50 / $5 - Balance R'+(u.balance||0).toFixed(2)});
+    amt=u.balance; u.balance=0; // held
+  }
+  let w={ id:newId('WD'), user_id, name:u.name, method:method||'', wallet:wallet||'', amount:amt, network:network||'', coinsHeld:isAirtime?Math.ceil(amt*110):0, status:'pending', createdAt:new Date().toISOString() };
+  DB.withdrawals.push(w); saveDB();
+  console.log('[WITHDRAW-REQUEST]',user_id,method,wallet,amt);
+  res.json({success:true, msg:'Withdraw R'+amt+' request sent - waiting for Admin approval', request:w});
+});
+app.get('/api/withdraw-history/:id',(req,res)=>{ res.json(DB.withdrawals.filter(w=>w.user_id===req.params.id).reverse()); });
+
+// ================= ADMIN - SAME AS SHAYA =================
+app.get('/api/admin/topups',(req,res)=>{ if(!isAdmin(req)) return res.status(403).json({error:'Admin only'}); res.json(DB.topups.slice().reverse()); });
+app.get('/api/admin/withdrawals',(req,res)=>{ if(!isAdmin(req)) return res.status(403).json({error:'Admin only'}); res.json(DB.withdrawals.slice().reverse()); });
+app.get('/api/admin/pending',(req,res)=>{ if(!isAdmin(req)) return res.status(403).json({error:'Admin only'}); res.json({ topups:DB.topups.filter(t=>t.status==='pending'), withdrawals:DB.withdrawals.filter(w=>w.status==='pending') }); });
+
+// TOPUP APPROVE / DECLINE
+app.post('/api/admin/topup-approve',(req,res)=>{
+  if(!isAdmin(req)) return res.status(403).json({error:'Admin only'});
+  let t=DB.topups.find(x=>x.id===req.body.id); if(!t) return res.json({success:false, error:'Topup not found'});
+  if(t.status!=='pending') return res.json({success:false, error:'Already '+t.status});
+  let u=getUser(t.user_id); u.coins+=t.coins; u.totalEarned+=t.coins;
+  t.status='approved'; t.decidedAt=new Date().toISOString(); saveDB();
+  res.json({success:true, msg:'Approved +'+t.coins+' Coins to '+u.name, topup:t});
+});
+app.post('/api/admin/topup-decline',(req,res)=>{
+  if(!isAdmin(req)) return res.status(403).json({error:'Admin only'});
+  let t=DB.topups.find(x=>x.id===req.body.id); if(!t) return res.json({success:false, error:'Topup not found'});
+  if(t.status!=='pending') return res.json({success:false, error:'Already '+t.status});
+  t.status='declined'; t.reason=req.body.reason||''; t.decidedAt=new Date().toISOString(); saveDB();
+  res.json({success:true, msg:'Topup declined', topup:t});
+});
+
+// WITHDRAW APPROVE / DECLINE - Decline = REFUND
+app.post('/api/admin/withdraw-approve',(req,res)=>{
+  if(!isAdmin(req)) return res.status(403).json({error:'Admin only'});
+  let w=DB.withdrawals.find(x=>x.id===req.body.id); if(!w) return res.json({success:false, error:'Withdraw not found'});
+  if(w.status!=='pending') return res.json({success:false, error:'Already '+w.status});
+  w.status='approved'; w.decidedAt=new Date().toISOString(); saveDB();
+  console.log('[WITHDRAW-APPROVED]',w.user_id,w.method,w.wallet,w.amount);
+  res.json({success:true, msg:'Withdraw approved - pay R'+w.amount+' to '+w.wallet, withdraw:w});
+});
+app.post('/api/admin/withdraw-decline',(req,res)=>{
+  if(!isAdmin(req)) return res.status(403).json({error:'Admin only'});
+  let w=DB.withdrawals.find(x=>x.id===req.body.id); if(!w) return res.json({success:false, error:'Withdraw not found'});
+  if(w.status!=='pending') return res.json({success:false, error:'Already '+w.status});
+  let u=getUser(w.user_id);
+  if(w.method==='Airtime' || w.method==='Data'){ u.coins+= (w.coinsHeld||0); } // refund coins
+  else { u.balance=(u.balance||0)+w.amount; } // refund cash
+  w.status='declined'; w.reason=req.body.reason||''; w.decidedAt=new Date().toISOString(); saveDB();
+  res.json({success:true, msg:'Withdraw declined - refunded to user', withdraw:w});
+});
+
 const VIP_COINS=[0,100,200,350,500,750,1000,1300,1700,2100,2600,3200,3800,4500,5500,6500,8000,10000,13000,18000];
 app.post('/api/vip',(req,res)=>{
-  let {user_id, action, targetLevel}=req.body; let u=getUser(user_id);
+  let {user_id, userId, action, targetLevel, packageId, proof}=req.body; let uid=user_id||userId; let u=getUser(uid);
+  if(action==='topup_request'){
+    let r=createTopup(uid, packageId, proof);
+    if(r.error) return res.json({msg:r.error});
+    return res.json({msg:'Topup request sent - waiting for Admin approval'});
+  }
   if(action==='trial'){ if(u.coins<20) return res.json({msg:'Need 20 Coins for Trial'}); u.coins-=20; u.vipTrialUntil=Date.now()+86400000; u.level=Math.max(u.level,2); saveDB(); return res.json({msg:'VIP Trial 1 Day Activated!'}); }
   if(action==='levelup'){ let lvl=parseInt(targetLevel||2); let cost=VIP_COINS[lvl-1]||0; if(u.coins<cost) return res.json({msg:'Need '+cost+' Coins for Level '+lvl}); u.coins-=cost; u.level=lvl; saveDB(); return res.json({msg:'VIP Level '+lvl+' Activated!'}); }
   res.json({msg:'OK'});
