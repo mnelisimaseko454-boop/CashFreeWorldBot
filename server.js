@@ -243,4 +243,22 @@ app.post('/api/verify-wallet',(req,res)=>{
   if(method==='Tron - TRC20' || method==='Tether USDT - TRC20'){ if(!wallet.startsWith('T') || wallet.length < 30) return res.json({valid:false, error:'Tron / USDT must start with T... and be full address'}); }
   res.json({valid:true, details:'Wallet verified: '+method+' - '+wallet});
 });
+// ===== LINK TELEGRAM - ONLY ADDITION =====
+app.post('/api/link-telegram',(req,res)=>{
+  let {browser_id, telegram_id, name} = req.body;
+  if(!telegram_id) return res.json({success:false});
+  let tg = getUser(String(telegram_id));
+  let br = browser_id && browser_id!==String(telegram_id) ? DB.users[browser_id] : null;
+  if(br){
+    tg.coins += (br.coins||0); tg.balance += (br.balance||0); tg.totalEarned += (br.totalEarned||0);
+    if(!tg.name || tg.name==='Player') tg.name = br.name||tg.name;
+    DB.topups.forEach(t=>{ if(t.user_id===browser_id) t.user_id=String(telegram_id); });
+    DB.withdrawals.forEach(w=>{ if(w.user_id===browser_id) w.user_id=String(telegram_id); });
+    if(DB.vipRequests) DB.vipRequests.forEach(v=>{ if(v.user_id===browser_id) v.user_id=String(telegram_id); });
+    delete DB.users[browser_id];
+    saveDB();
+  }
+  if(name && (!tg.name || tg.name==='Player')) tg.name = name.slice(0,30);
+  saveDB(); res.json({success:true, coins: tg.coins});
+});
 app.listen(PORT, ()=>{ console.log('CashFreeWorld local+Render server on '+PORT); });
